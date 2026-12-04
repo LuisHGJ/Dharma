@@ -17,18 +17,17 @@ export default function Toast({ message, type, onClose }: ToastProps) {
     const step = (interval / duration) * 100
 
     const timer = setInterval(() => {
-      setProgress((prev) => {
-        if (prev <= 0) {
-          clearInterval(timer)
-          onClose()
-          return 0
-        }
-        return prev - step
-      })
+      setProgress((prev) => Math.max(0, prev - step))
     }, interval)
 
     return () => clearInterval(timer)
-  }, [onClose])
+  }, [])
+
+  // onClose dispara fora do updater: chamar setState do pai dentro do setProgress
+  // faz o React avisar "Cannot update a component while rendering another".
+  useEffect(() => {
+    if (progress <= 0) onClose()
+  }, [progress, onClose])
 
   return (
     <div className={`toast toast-${type}`}>

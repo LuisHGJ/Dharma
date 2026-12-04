@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { usePathname } from "next/navigation"
-import { LayoutGrid, Database, Music, Target } from "lucide-react"
+import { LayoutGrid, Briefcase, Database, Music, Target, ScrollText, Eraser, Wand2, Presentation } from "lucide-react"
 import { backupApi } from "@/lib/api"
 import Toast from "./Toast"
 
@@ -43,6 +43,10 @@ export default function Sidebar() {
           <LayoutGrid size={20} />
           {!collapsed && <span>Kanban</span>}
         </a>
+        <a href="/lute" className={`sidebar-item${pathname === "/lute" ? " active" : ""}`}>
+          <Briefcase size={20} />
+          {!collapsed && <span>Lute</span>}
+        </a>
         <a href="/goals" className={`sidebar-item${pathname === "/goals" ? " active" : ""}`}>
           <Target size={20} />
           {!collapsed && <span>Metas</span>}
@@ -50,6 +54,22 @@ export default function Sidebar() {
         <a href="/songs" className={`sidebar-item${pathname === "/songs" ? " active" : ""}`}>
           <Music size={20} />
           {!collapsed && <span>Músicas</span>}
+        </a>
+        <a href="/relatorio-gt" className={`sidebar-item${pathname === "/relatorio-gt" ? " active" : ""}`}>
+          <Wand2 size={20} />
+          {!collapsed && <span>Relatório GT</span>}
+        </a>
+        <a href="/pipeline-leads" className={`sidebar-item${pathname === "/pipeline-leads" ? " active" : ""}`}>
+          <Presentation size={20} />
+          {!collapsed && <span>Pipeline Leads</span>}
+        </a>
+        <a href="/scripts" className={`sidebar-item${pathname === "/scripts" ? " active" : ""}`}>
+          <ScrollText size={20} />
+          {!collapsed && <span>Scripts</span>}
+        </a>
+        <a href="/limpar-texto" className={`sidebar-item${pathname === "/limpar-texto" ? " active" : ""}`}>
+          <Eraser size={20} />
+          {!collapsed && <span>Limpar texto</span>}
         </a>
       </nav>
       <div className="sidebar-bottom">

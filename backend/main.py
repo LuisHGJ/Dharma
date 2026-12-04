@@ -6,7 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from database import engine, Base, SessionLocal
 from models import Column
-from routers import columns, cards, checklists, backup, labels, songs, goals, settings
+from routers import columns, cards, checklists, backup, labels, songs, goals, settings, scripts, pipeline, applications, job_search
 
 UPLOAD_DIR = "uploads"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
@@ -70,6 +70,10 @@ app.include_router(labels.router)
 app.include_router(songs.router)
 app.include_router(goals.router)
 app.include_router(settings.router)
+app.include_router(scripts.router)
+app.include_router(pipeline.router)
+app.include_router(applications.router)
+app.include_router(job_search.router)
 
 
 @app.get("/")

@@ -15,3 +15,11 @@ services:
       # URL do projeto da Vercel, para liberar no CORS
       - key: ALLOWED_ORIGINS
         value: https://SEU-PROJETO.vercel.app
+      # Chave da OpenRouter usada na tela "Pipeline Leads"
+      - key: OPENROUTER_API_KEY
+        sync: false
+      # Modelo gratuito padrão da pipeline (precisa ter response_format).
+      # Modelos gratuitos somem do catálogo sem aviso: se o slug sair, a API
+      # troca sozinha por um que exista (ver _disponivel em routers/pipeline.py).
+      - key: OPENROUTER_MODEL
+        value: particle-ai/particle-1:free

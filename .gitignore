@@ -46,6 +46,12 @@ backups/*.dump
 backups/*.gz
 
 # ============================================================
+# Assistente (gerados em tempo de execução)
+# ============================================================
+assistant/models/
+assistant/.cache/
+
+# ============================================================
 # Uploads (arquivos gerados, não código)
 # ============================================================
 backend/uploads/covers/*
@@ -60,3 +66,7 @@ Thumbs.db
 .vscode/
 *.swp
 *.swo
+
+# Assistente: log de erros local
+assistant/dharma_error.log
+assistant/settings.json

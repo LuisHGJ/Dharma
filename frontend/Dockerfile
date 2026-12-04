@@ -7,8 +7,7 @@ RUN npm install
 
 COPY . .
 
-RUN npm run build
-
 EXPOSE 3000
 
-CMD ["npm", "start"]
+# Container de desenvolvimento: o código real chega pelo bind mount do docker-compose.
+CMD ["npm", "run", "dev", "--", "-H", "0.0.0.0"]

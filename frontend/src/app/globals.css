@@ -1791,3 +1791,1671 @@ body {
 .app-status .btn-primary {
   margin-top: 12px;
 }
+
+/* Scripts Page */
+.scripts-page {
+  padding: 24px 32px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.scripts-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 16px;
+}
+
+.scripts-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--white);
+}
+
+.scripts-header-left h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.scripts-new-form {
+  background: var(--primary);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.scripts-new-form input {
+  background: var(--bg);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--white);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+}
+
+.scripts-new-form input:focus {
+  outline: none;
+  border-color: var(--secondary);
+}
+
+.scripts-new-form-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.scripts-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--secondary);
+  min-height: 40vh;
+  text-align: center;
+}
+
+.scripts-empty p {
+  font-size: 1rem;
+  font-weight: 500;
+  margin: 0;
+}
+
+.scripts-empty span {
+  font-size: 0.85rem;
+  opacity: 0.6;
+}
+
+.scripts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.script-card {
+  background: var(--primary);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.script-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s;
+}
+
+.script-card-header:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.script-card-chevron {
+  color: var(--secondary);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.script-card-name {
+  flex: 1;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--white);
+  min-width: 0;
+}
+
+.script-name-input {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--secondary);
+  color: var(--white);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.script-name-input:focus {
+  outline: none;
+}
+
+.script-step-count {
+  font-size: 0.75rem;
+  color: var(--secondary);
+  white-space: nowrap;
+  padding: 2px 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+}
+
+.script-card-actions {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.script-card-header:hover .script-card-actions {
+  opacity: 1;
+}
+
+.script-card-body {
+  padding: 0 16px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.script-steps-empty {
+  font-size: 0.8rem;
+  color: var(--secondary);
+  padding: 12px 0 8px;
+  opacity: 0.6;
+}
+
+.script-steps-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0 0;
+  margin: 0;
+}
+
+.script-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  transition: background 0.15s;
+}
+
+.script-step:hover {
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.script-step-number {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--secondary);
+  min-width: 18px;
+  text-align: center;
+  padding-top: 2px;
+  flex-shrink: 0;
+  opacity: 0.6;
+}
+
+.script-step-text {
+  flex: 1;
+  font-size: 0.85rem;
+  color: var(--white);
+  line-height: 1.55;
+  word-break: break-word;
+  cursor: text;
+}
+
+.script-step-textarea {
+  flex: 1;
+  background: var(--bg);
+  border: 1px solid var(--secondary);
+  color: var(--white);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-family: inherit;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.script-step-textarea:focus {
+  outline: none;
+}
+
+.script-step-actions {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.script-step:hover .script-step-actions {
+  opacity: 1;
+}
+
+.script-copy-btn {
+  transition: color 0.15s;
+}
+
+.script-copy-btn.copied {
+  color: var(--green) !important;
+}
+
+.script-add-step-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  background: none;
+  border: none;
+  color: var(--secondary);
+  font-size: 0.8rem;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  transition: background 0.15s, color 0.15s;
+}
+
+.script-add-step-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--white);
+}
+
+.script-add-step-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: var(--radius-sm);
+}
+
+.script-add-step-form textarea {
+  background: var(--bg);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--white);
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-family: inherit;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.script-add-step-form textarea:focus {
+  outline: none;
+  border-color: var(--secondary);
+}
+
+.script-add-step-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Limpar texto */
+.text-tool-page {
+  padding: 24px 32px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.text-tool-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 16px;
+}
+
+.text-tool-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--white);
+}
+
+.text-tool-header-left h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.text-tool-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--primary);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.text-tool-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--secondary);
+}
+
+.text-tool-input {
+  background: var(--bg);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-sm);
+  color: var(--white);
+  padding: 8px 12px;
+  font-size: 0.9rem;
+}
+
+.text-tool-input:focus {
+  outline: none;
+  border-color: var(--secondary);
+}
+
+.text-tool-hint {
+  font-size: 0.75rem;
+  color: var(--secondary);
+  opacity: 0.8;
+}
+
+.text-tool-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  min-height: 0;
+}
+
+.text-tool-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--primary);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius);
+  padding: 16px;
+  min-height: 0;
+}
+
+.text-tool-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.text-tool-panel-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.text-tool-textarea {
+  flex: 1;
+  min-height: 320px;
+  resize: vertical;
+  background: var(--bg);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-sm);
+  color: var(--white);
+  padding: 12px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.text-tool-textarea:focus {
+  outline: none;
+  border-color: var(--secondary);
+}
+
+.text-tool-textarea::placeholder {
+  color: var(--secondary);
+  opacity: 0.7;
+}
+
+@media (max-width: 900px) {
+  .text-tool-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Limpar texto - palavras salvas */
+.text-tool-preset-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.text-tool-preset-form .text-tool-input {
+  flex: 1;
+}
+
+.text-tool-error {
+  font-size: 0.75rem;
+  color: var(--red);
+}
+
+.text-tool-preset-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.text-tool-preset {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-sm);
+  padding: 4px 6px 4px 10px;
+}
+
+.text-tool-preset.selected {
+  border-color: var(--secondary);
+}
+
+.text-tool-preset-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--white);
+  cursor: pointer;
+}
+
+.text-tool-preset-check input {
+  accent-color: var(--green);
+  cursor: pointer;
+}
+
+/* Limpar texto - cabecalho do campo com botao de palavras salvas */
+.text-tool-field-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Limpar texto - espacamento interno do modal de palavras salvas */
+.text-tool-presets-modal .modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.text-tool-presets-modal .modal-body > .text-tool-hint {
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Limpar texto - icones dos botoes com respiro e acoes do painel */
+.text-tool-page .btn-secondary,
+.text-tool-presets-modal .btn-primary {
+  gap: 6px;
+}
+
+.text-tool-panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.text-tool-page .btn-secondary.active {
+  color: var(--green);
+}
+
+.text-tool-preset-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.text-tool-preset-confirm {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.text-tool-danger {
+  color: #e5534b;
+}
+
+.text-tool-danger:hover {
+  color: #ff6b62;
+}
+
+/* Automação */
+.automation-config {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  background: var(--primary);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.automation-config-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.text-tool-select {
+  background: var(--bg);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-sm);
+  color: var(--white);
+  padding: 8px 12px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.text-tool-select:focus {
+  outline: none;
+  border-color: var(--secondary);
+}
+
+.text-tool-select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.text-tool-input[type="date"] {
+  color-scheme: dark;
+}
+
+.automation-hint {
+  margin: 8px 0 16px;
+}
+
+/* Pipeline Leads */
+.pipeline-page {
+  padding: 28px 32px 48px;
+  gap: 16px;
+  max-width: 1360px;
+}
+
+.pipeline-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.pipeline-head-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pipeline-head-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--primary);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--secondary);
+}
+
+.pipeline-head h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.pipeline-head p {
+  margin-top: 3px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--secondary);
+  opacity: 0.7;
+}
+
+.pipeline-model {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pipeline-model .text-tool-select {
+  min-width: 220px;
+  max-width: 300px;
+  padding: 7px 10px;
+  font-size: 0.8rem;
+}
+
+.pipeline-warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.28);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--white);
+}
+
+.pipeline-warning svg {
+  color: var(--red);
+  flex-shrink: 0;
+}
+
+.pipeline-warning code {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 0.75rem;
+}
+
+/* Ponto de partida */
+.pipeline-start {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px 16px;
+  background: var(--primary);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: var(--radius);
+}
+
+.pipeline-start-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pipeline-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pipeline-opt {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 14px;
+  text-align: left;
+  font: inherit;
+  color: var(--secondary);
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.pipeline-opt:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.2);
+  color: var(--white);
+}
+
+.pipeline-opt.active {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: var(--white);
+}
+
+.pipeline-opt:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pipeline-opt-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.pipeline-opt-dot {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.pipeline-opt.active .pipeline-opt-dot {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.pipeline-opt-desc {
+  font-size: 0.72rem;
+  line-height: 1.45;
+  opacity: 0.72;
+}
+
+.pipeline-pulado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--secondary);
+}
+
+.pipeline-link {
+  padding: 0;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--white);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.3);
+  text-underline-offset: 3px;
+}
+
+.pipeline-link:hover:not(:disabled) {
+  text-decoration-color: var(--white);
+}
+
+.pipeline-link:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Etapas */
+.pipeline-step {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 18px 18px;
+  background: var(--primary);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: var(--radius);
+}
+
+.pipeline-step.pulada {
+  background: transparent;
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.pipeline-step-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pipeline-step-badge {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--white);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.pipeline-step.pulada .pipeline-step-badge {
+  opacity: 0.5;
+}
+
+.pipeline-step-title {
+  flex: 1;
+  min-width: 200px;
+}
+
+.pipeline-step-title h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--white);
+}
+
+.pipeline-step-title p {
+  margin-top: 3px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--secondary);
+  opacity: 0.72;
+}
+
+.pipeline-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--secondary);
+}
+
+.pipeline-step-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.pipeline-step-actions .btn-primary {
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.pipeline-step-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pipeline-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 360px;
+}
+
+/* painéis de entrada/saída dentro do cartão da etapa */
+.pipeline-step .text-tool-grid {
+  flex: none;
+}
+
+.pipeline-step .text-tool-panel {
+  padding: 14px;
+  background: var(--bg);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+.pipeline-step .text-tool-textarea {
+  min-height: 220px;
+  max-height: 46vh;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+/* etapa recolhida: a entrada que sobrou ocupa a largura toda */
+.pipeline-grid-single {
+  grid-template-columns: 1fr;
+}
+
+.pipeline-anexos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pipeline-anexo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 3px 4px 3px 9px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.72rem;
+  color: var(--white);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pipeline-anexo .btn-icon {
+  padding: 2px;
+}
+
+.pipeline-json {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+}
+
+.pipeline-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.pipeline-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pipeline-status.ok {
+  color: var(--green);
+}
+
+.pipeline-status.bad {
+  color: var(--red);
+}
+
+.pipeline-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pipeline-page .btn-primary:disabled,
+.pipeline-page .btn-icon:disabled,
+.pipeline-page .btn-secondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 980px) {
+  .pipeline-options {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .pipeline-page {
+    padding: 20px 16px 40px;
+  }
+
+  .pipeline-model,
+  .pipeline-model .text-tool-select {
+    width: 100%;
+    max-width: none;
+  }
+
+  .pipeline-step-actions {
+    width: 100%;
+  }
+
+  .pipeline-step-actions .btn-primary {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .pipeline-field {
+    max-width: none;
+  }
+}
+
+/* Lute (acompanhamento de vagas) */
+.lute-page {
+  padding: 24px 32px;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.lute-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.lute-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lute-header-left h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.lute-header-sub {
+  font-size: 0.8rem;
+  color: var(--secondary);
+}
+
+.lute-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 16px;
+}
+
+.lute-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lute-stat {
+  background: var(--primary);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lute-stat-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.lute-stat-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--secondary);
+}
+
+.lute-chart-card {
+  background: var(--primary);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lute-chart-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--secondary);
+}
+
+.lute-chart {
+  width: 100%;
+  height: 110px;
+  display: block;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 100% 25%;
+}
+
+.lute-chart-bar {
+  fill: #B75142;
+}
+
+.lute-chart-labels {
+  display: flex;
+  gap: 2px;
+}
+
+.lute-chart-label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.62rem;
+  color: var(--secondary);
+  text-transform: lowercase;
+}
+
+.lute-chart-label strong {
+  font-size: 0.7rem;
+  color: var(--white);
+  font-weight: 600;
+}
+
+.lute-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--primary);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.lute-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lute-field.grow {
+  flex: 1;
+  min-width: 160px;
+}
+
+.lute-field label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--secondary);
+}
+
+.lute-field input,
+.lute-field select,
+.lute-field textarea {
+  background: var(--bg);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-sm);
+  color: var(--white);
+  padding: 8px 10px;
+  font-size: 0.85rem;
+  font-family: inherit;
+}
+
+.lute-field textarea {
+  min-height: 90px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.lute-field input[type="date"] {
+  color-scheme: dark;
+}
+
+.lute-field input:focus,
+.lute-field select:focus,
+.lute-field textarea:focus {
+  outline: none;
+  border-color: var(--secondary);
+}
+
+.lute-form-submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.lute-form-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.lute-form-error {
+  width: 100%;
+  font-size: 0.78rem;
+  color: var(--red);
+}
+
+.lute-board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.lute-col {
+  background: var(--primary);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 160px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.lute-col.drag-over {
+  border-color: var(--secondary);
+  background: rgba(201, 205, 216, 0.06);
+}
+
+.lute-col-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--secondary);
+}
+
+.lute-col-count {
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 0.7rem;
+  color: var(--white);
+}
+
+.lute-col-empty {
+  font-size: 0.72rem;
+  color: var(--secondary);
+  text-align: center;
+  padding: 10px 0;
+}
+
+.lute-card {
+  background: var(--bg);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-left: 3px solid var(--secondary);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: grab;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.lute-card:active {
+  cursor: grabbing;
+}
+
+.lute-card.dragging {
+  opacity: 0.45;
+}
+
+.lute-card.stage-nao_aplicado {
+  border-left-color: #747880;
+}
+
+.lute-card.stage-aplicado {
+  border-left-color: #C9CDD8;
+}
+
+.lute-card.stage-processo_seletivo {
+  border-left-color: #EAB308;
+}
+
+.lute-card.stage-negado {
+  border-left-color: var(--red);
+}
+
+.lute-card.stage-aprovado {
+  border-left-color: var(--green);
+}
+
+/* texto sem espaços (links, e-mails) quebra dentro do card em vez de vazar */
+.lute-card-company,
+.lute-card-role {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.lute-card-company {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.lute-card-role {
+  font-size: 0.76rem;
+  color: var(--secondary);
+}
+
+.lute-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.lute-card-date {
+  font-size: 0.7rem;
+  color: var(--secondary);
+}
+
+.lute-card-delete {
+  background: none;
+  border: none;
+  color: var(--secondary);
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+}
+
+.lute-card-delete:hover {
+  color: var(--red);
+}
+
+/* card clicável: o hover deixa a borda de cima/lateral mais visível sem
+   mexer na cor da esquerda, que identifica a etapa */
+.lute-card:hover {
+  border-top-color: rgba(255, 255, 255, 0.18);
+  border-right-color: rgba(255, 255, 255, 0.18);
+  border-bottom-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Lute · modal da candidatura (aberto ao clicar no card) */
+.lute-modal {
+  max-width: 560px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+
+.lute-modal .modal-header h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lute-modal .modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lute-modal-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lute-modal-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--secondary);
+  text-decoration: none;
+  width: fit-content;
+}
+
+.lute-modal-link:hover {
+  color: var(--white);
+  text-decoration: underline;
+}
+
+.lute-modal-footer .lute-modal-delete {
+  margin-right: auto;
+}
+
+.lute-modal-footer .btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 560px) {
+  .lute-modal-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1200px) {
+  .lute-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lute-board {
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  }
+}
+
+/* Lute · busca de vagas (backend-br/vagas) */
+.lute-search {
+  background: var(--primary);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lute-search-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lute-search-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.lute-search-sub {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--secondary);
+}
+
+.lute-search-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lute-chip {
+  background: var(--bg);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+  color: var(--secondary);
+  padding: 4px 12px;
+  font-size: 0.75rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.lute-chip:hover {
+  color: var(--white);
+}
+
+.lute-chip.active {
+  background: rgba(183, 81, 66, 0.18);
+  border-color: #b75142;
+  color: var(--white);
+}
+
+.lute-search-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.lute-search-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.lute-spin {
+  animation: lute-spin 0.9s linear infinite;
+}
+
+@keyframes lute-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.lute-search-summary {
+  font-size: 0.8rem;
+  color: var(--white);
+}
+
+.lute-search-note {
+  font-size: 0.75rem;
+  color: var(--secondary);
+}
+
+.lute-search-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 380px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.lute-search-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--bg);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.lute-search-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.lute-search-item-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--white);
+  text-decoration: none;
+}
+
+.lute-search-item-title:hover {
+  color: var(--secondary);
+}
+
+.lute-search-item-company {
+  font-size: 0.73rem;
+  color: var(--secondary);
+}
+
+.lute-search-item-text {
+  font-size: 0.78rem;
+  color: var(--white);
+}
+
+.lute-search-item-reason {
+  font-size: 0.74rem;
+  color: var(--green);
+}
+
+.lute-search-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.lute-search-tag {
+  font-size: 0.65rem;
+  color: var(--secondary);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+
+.lute-search-add {
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--radius-sm);
+  color: var(--white);
+  font-size: 0.75rem;
+  font-family: inherit;
+  padding: 5px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lute-search-add:hover:not(:disabled) {
+  border-color: var(--secondary);
+}
+
+.lute-search-add:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.lute-queries {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.lute-queries-title {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--secondary);
+}
+
+.lute-queries-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 6px;
+}
+
+.lute-query {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font-size: 0.74rem;
+  color: var(--secondary);
+  text-decoration: none;
+}
+
+.lute-query:hover {
+  border-color: var(--secondary);
+  color: var(--white);
+}
+
+.lute-query-label {
+  font-weight: 600;
+  color: var(--white);
+  white-space: nowrap;
+}
+
+.lute-query-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .lute-search-item {
+    flex-direction: column;
+  }
+}

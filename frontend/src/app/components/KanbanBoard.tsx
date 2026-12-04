@@ -33,9 +33,11 @@ export default function KanbanBoard() {
       setCards(cds)
       hasLoadedRef.current = true
       setLoadError(false)
+      return cds
     } catch {
       // só mostra a tela de erro se ainda não carregou nada
       if (!hasLoadedRef.current) setLoadError(true)
+      return null
     } finally {
       setLoading(false)
     }
@@ -134,11 +136,15 @@ export default function KanbanBoard() {
   }
 
   const handleCardUpdated = async () => {
-    await fetchData()
-    if (selectedCard) {
-      const updated = (await cardsApi.list()).find((c) => c.id === selectedCard.id)
-      if (updated) setSelectedCard(updated)
-    }
+    const cardsAtualizados = await fetchData()
+    if (!cardsAtualizados) return
+    // Atualiza o card aberto apenas se o modal continuar aberto —
+    // assim um save concluído depois do fechamento não reabre o modal
+    // (e o card sempre mostra os dados mais recentes do servidor).
+    setSelectedCard((prev) => {
+      if (!prev) return prev
+      return cardsAtualizados.find((c) => c.id === prev.id) ?? prev
+    })
   }
 
   const handleDragEnd = async (result: DropResult) => {

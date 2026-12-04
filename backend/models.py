@@ -98,6 +98,19 @@ class Song(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
+class JobApplication(Base):
+    __tablename__ = "job_applications"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=generate_uuid)
+    company: Mapped[str] = mapped_column(String, nullable=False)
+    role: Mapped[str] = mapped_column(String, nullable=False, default="")
+    applied_date: Mapped[str] = mapped_column(String, nullable=False)
+    stage: Mapped[str] = mapped_column(String, nullable=False, default="aplicado")
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
 class GoalPeriod(Base):
     __tablename__ = "goal_periods"
 
@@ -146,6 +159,34 @@ class Goal(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
     category: Mapped["GoalCategory"] = relationship("GoalCategory", back_populates="goals")
+
+
+class Script(Base):
+    __tablename__ = "scripts"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=generate_uuid)
+    name: Mapped[str] = mapped_column(String, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    steps: Mapped[list["ScriptStep"]] = relationship(
+        "ScriptStep",
+        back_populates="script",
+        cascade="all, delete-orphan",
+        order_by="ScriptStep.position, ScriptStep.created_at",
+    )
+
+
+class ScriptStep(Base):
+    __tablename__ = "script_steps"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=generate_uuid)
+    script_id: Mapped[str] = mapped_column(String, ForeignKey("scripts.id"), nullable=False)
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+    script: Mapped["Script"] = relationship("Script", back_populates="steps")
 
 
 class BackupFile(Base):

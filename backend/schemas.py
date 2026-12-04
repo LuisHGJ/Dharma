@@ -167,6 +167,36 @@ class SongResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
+# Job Application
+class JobApplicationCreate(BaseModel):
+    company: str
+    role: str = ""
+    applied_date: str
+    stage: str = "aplicado"
+    notes: str | None = None
+
+
+class JobApplicationUpdate(BaseModel):
+    company: str | None = None
+    role: str | None = None
+    applied_date: str | None = None
+    stage: str | None = None
+    notes: str | None = None
+
+
+class JobApplicationResponse(BaseModel):
+    id: str
+    company: str
+    role: str
+    applied_date: str
+    stage: str
+    notes: str | None = None
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
 # Goal
 class GoalCreate(BaseModel):
     name: str
@@ -221,6 +251,45 @@ class GoalCategoryResponse(BaseModel):
     position: int
     created_at: datetime
     goals: list[GoalResponse] = []
+
+    model_config = {"from_attributes": True}
+
+
+# Script
+class ScriptStepCreate(BaseModel):
+    text: str
+    position: int = 0
+
+
+class ScriptStepUpdate(BaseModel):
+    text: str | None = None
+    position: int | None = None
+
+
+class ScriptStepResponse(BaseModel):
+    id: str
+    script_id: str
+    text: str
+    position: int
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class ScriptCreate(BaseModel):
+    name: str
+
+
+class ScriptUpdate(BaseModel):
+    name: str | None = None
+
+
+class ScriptResponse(BaseModel):
+    id: str
+    name: str
+    created_at: datetime
+    updated_at: datetime
+    steps: list[ScriptStepResponse] = []
 
     model_config = {"from_attributes": True}
 

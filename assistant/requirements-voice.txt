@@ -1,0 +1,13 @@
+# Voz do assistente (opcional): falar já funciona sem nada disto, usando as
+# vozes do Windows. Estes pacotes habilitam a ENTRADA de voz (microfone),
+# 100% offline — o áudio não sai da máquina.
+# Whisper (faster-whisper) é o motor principal; o modelo é baixado uma vez
+# (~460 MB) para assistant/models/whisper. Troque com DHARMA_WHISPER_MODEL.
+faster-whisper>=1.2
+# Vosk fica como reserva quando o Whisper não está instalado (modelo de ~31 MB).
+vosk>=0.3.45
+sounddevice>=0.5
+# Falar: vozes neurais do Edge (grátis, sem chave, precisa de internet) —
+# miniaudio decodifica o MP3 e o sounddevice toca.
+edge-tts>=7.3
+miniaudio>=1.61

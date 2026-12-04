@@ -1,14 +1,18 @@
 services:
   frontend:
     build: ./frontend
+    # Dev server: o código vem do bind mount, então alterações aparecem sem rebuild.
+    command: npm run dev -- -H 0.0.0.0
     ports:
       - '3003:3000'
     depends_on:
       - backend
+    environment:
+      # Garante que o Next detecte mudanças em arquivos montados no Windows.
+      - WATCHPACK_POLLING=true
     volumes:
       - ./frontend:/app
       - /app/node_modules
-      - /app/.next
 
   backend:
     build: ./backend

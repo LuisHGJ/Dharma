@@ -1,0 +1,5 @@
+# Dependências do assistente flutuante (assistant/dharma.py)
+# tkinter e a biblioteca padrão do Python já bastam para a janela;
+# estes pacotes são necessários para a imagem e para o ícone da bandeja.
+Pillow>=10.0
+pystray>=0.19

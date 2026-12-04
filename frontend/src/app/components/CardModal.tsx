@@ -31,14 +31,33 @@ export default function CardModal({ card, onClose, onUpdated, onDeleted }: CardM
   const [checklists, setChecklists] = useState<Checklist[]>(card.checklists || [])
   const [deleteConfirm, setDeleteConfirm] = useState<{ type: "card" | "label"; id?: string; name?: string } | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  // Controle de edições locais x edições já confirmadas pela API.
+  // editsRef é incrementado a cada tecla; savedRef só avança quando o PATCH conclui.
+  const editsRef = useRef(0)
+  const savedRef = useRef(0)
+
+  const hasPendingEdits = () => editsRef.current !== savedRef.current
+  const markEdit = () => {
+    editsRef.current += 1
+  }
 
   useEffect(() => {
     setChecklists(card.checklists || [])
     setLabels(card.labels || [])
+    // Re-sincroniza título/descrição/prazo com o servidor apenas quando não há
+    // edição em andamento — assim o modal nunca fica com dados velhos após um
+    // refetch e nunca sobrescreve o que o usuário está digitando.
+    if (!hasPendingEdits()) {
+      setTitle(card.title)
+      setDescription(card.description || "")
+      setDeadline(card.deadline ? card.deadline.slice(0, 10) : "")
+    }
   }, [card])
 
   const handleSave = async () => {
-    let deadlineISO: string | undefined
+    if (!hasPendingEdits()) return
+    const version = editsRef.current
+    let deadlineISO: string | null = null
     if (deadline) {
       const [year, month, day] = deadline.split("-").map(Number)
       const date = new Date(year, month - 1, day, 12, 0, 0)
@@ -46,10 +65,18 @@ export default function CardModal({ card, onClose, onUpdated, onDeleted }: CardM
     }
     await cardsApi.update(card.id, {
       title,
-      description: description || undefined,
+      // null (e não undefined) para que apagar a descrição/prazo seja persistido
+      description: description || null,
       deadline: deadlineISO,
     })
+    savedRef.current = Math.max(savedRef.current, version)
     onUpdated()
+  }
+
+  const handleClose = () => {
+    // garante que edições pendentes sejam salvas mesmo sem um blur
+    if (hasPendingEdits()) handleSave()
+    onClose()
   }
 
   const handleDeleteCard = async () => {
@@ -71,12 +98,13 @@ export default function CardModal({ card, onClose, onUpdated, onDeleted }: CardM
 
   const handleSaveDeadline = async () => {
     setDeadline(tempDeadline)
-    let deadlineISO: string | undefined
+    let deadlineISO: string | null = null
     if (tempDeadline) {
       const [year, month, day] = tempDeadline.split("-").map(Number)
       const date = new Date(year, month - 1, day, 12, 0, 0)
       deadlineISO = date.toISOString()
     }
+    // null (e não undefined) para que "Remover prazo" seja persistido
     await cardsApi.update(card.id, { deadline: deadlineISO })
     setShowDeadlineModal(false)
     onUpdated()
@@ -142,7 +170,7 @@ export default function CardModal({ card, onClose, onUpdated, onDeleted }: CardM
   }
 
   return (
-    <div className="modal-overlay modal-overlay-scroll" onClick={onClose}>
+    <div className="modal-overlay modal-overlay-scroll">
       <div className="modal trello-modal" onClick={(e) => e.stopPropagation()}>
         {card.cover_url && (
           <div className="modal-cover">
@@ -157,10 +185,13 @@ export default function CardModal({ card, onClose, onUpdated, onDeleted }: CardM
           <input
             className="modal-title-input"
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => {
+              setTitle(e.target.value)
+              markEdit()
+            }}
             onBlur={handleSave}
           />
-          <button className="btn-icon" onClick={onClose}>
+          <button className="btn-icon" onClick={handleClose}>
             <X size={18} />
           </button>
         </div>
@@ -228,7 +259,10 @@ export default function CardModal({ card, onClose, onUpdated, onDeleted }: CardM
             <h3>Descrição</h3>
             <textarea
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={(e) => {
+                setDescription(e.target.value)
+                markEdit()
+              }}
               onBlur={handleSave}
               placeholder="Adicione uma descrição..."
               rows={4}
