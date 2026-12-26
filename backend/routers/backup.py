@@ -30,9 +30,12 @@ def _pg_connection():
     }
 
 
-@router.post("/")
-def create_backup(db: Session = Depends(get_db)):
-    """Gera o dump com pg_dump e guarda o arquivo no próprio banco."""
+def generate_backup(db: Session) -> str:
+    """Gera o dump com pg_dump e guarda o arquivo no próprio banco.
+
+    Usado pela rota POST /backup/ e também na inicialização da API.
+    Devolve o nome do arquivo criado.
+    """
     pg = _pg_connection()
     env = {**os.environ, "PGPASSWORD": pg["password"]}
     if pg["sslmode"]:
@@ -72,6 +75,13 @@ def create_backup(db: Session = Depends(get_db)):
         db.delete(backup_file)
 
     db.commit()
+    return filename
+
+
+@router.post("/")
+def create_backup(db: Session = Depends(get_db)):
+    """Gera o dump sob demanda (botão Backup da sidebar)."""
+    filename = generate_backup(db)
     return {"ok": True, "filename": filename}
 
 

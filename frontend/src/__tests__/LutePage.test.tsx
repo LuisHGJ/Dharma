@@ -85,7 +85,7 @@ describe("Lute · abrir o card no kanban", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
   })
 
-  it("exclui a candidatura a partir do modal", async () => {
+  it("exclui a candidatura a partir do modal, com Desfazer antes de apagar", async () => {
     mockedDelete.mockResolvedValue({ ok: true })
     const dialog = await renderWithCard()
 
@@ -95,7 +95,17 @@ describe("Lute · abrir o card no kanban", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
     expect(await screen.findByText(/Tem certeza que deseja excluir/)).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole("button", { name: "Confirmar" }))
-    await waitFor(() => expect(mockedDelete).toHaveBeenCalledWith("app-1"))
+    // a exclusão é adiada para o toast de Desfazer poder cancelar
+    vi.useFakeTimers()
+    try {
+      fireEvent.click(screen.getByRole("button", { name: "Confirmar" }))
+      expect(screen.getByText("Desfazer")).toBeInTheDocument()
+      expect(mockedDelete).not.toHaveBeenCalled()
+
+      await vi.advanceTimersByTimeAsync(6000)
+      expect(mockedDelete).toHaveBeenCalledWith("app-1")
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

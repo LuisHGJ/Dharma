@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { Copy, Trash2 } from "lucide-react"
+import { Archive, Copy, Trash2 } from "lucide-react"
 
 interface ContextMenuProps {
   x: number
@@ -9,9 +9,10 @@ interface ContextMenuProps {
   onClose: () => void
   onDuplicate: () => void
   onDelete: () => void
+  onArchive: () => void
 }
 
-export default function ContextMenu({ x, y, onClose, onDuplicate, onDelete }: ContextMenuProps) {
+export default function ContextMenu({ x, y, onClose, onDuplicate, onDelete, onArchive }: ContextMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -40,6 +41,10 @@ export default function ContextMenu({ x, y, onClose, onDuplicate, onDelete }: Co
       <button className="context-menu-item" onClick={(e) => { e.stopPropagation(); onDuplicate() }}>
         <Copy size={14} />
         Duplicar
+      </button>
+      <button className="context-menu-item" onClick={(e) => { e.stopPropagation(); onArchive() }}>
+        <Archive size={14} />
+        Arquivar
       </button>
       <button className="context-menu-item context-menu-danger" onClick={(e) => { e.stopPropagation(); onDelete() }}>
         <Trash2 size={14} />

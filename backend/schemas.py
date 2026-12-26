@@ -82,6 +82,8 @@ class CardUpdate(BaseModel):
     deadline: datetime | None = None
     cover_url: str | None = None
     position: int | None = None
+    archived: bool | None = None
+    column_id: str | None = None
 
 
 class CardMove(BaseModel):
@@ -117,6 +119,7 @@ class CardResponse(BaseModel):
     cover_url: str | None = None
     deadline: datetime | None = None
     description: str | None = None
+    archived: bool = False
     position: int
     created_at: datetime
     updated_at: datetime
@@ -184,6 +187,15 @@ class JobApplicationUpdate(BaseModel):
     notes: str | None = None
 
 
+class ApplicationStageChangeResponse(BaseModel):
+    id: str
+    application_id: str
+    stage: str
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
 class JobApplicationResponse(BaseModel):
     id: str
     company: str
@@ -193,6 +205,7 @@ class JobApplicationResponse(BaseModel):
     notes: str | None = None
     created_at: datetime
     updated_at: datetime
+    history: list[ApplicationStageChangeResponse] = []
 
     model_config = {"from_attributes": True}
 
@@ -290,6 +303,69 @@ class ScriptResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
     steps: list[ScriptStepResponse] = []
+
+    model_config = {"from_attributes": True}
+
+
+# Finance
+class FinanceTransactionCreate(BaseModel):
+    kind: str = "expense"
+    description: str
+    category: str = ""
+    amount: float
+    date: str
+
+
+class FinanceTransactionUpdate(BaseModel):
+    kind: str | None = None
+    description: str | None = None
+    category: str | None = None
+    amount: float | None = None
+    date: str | None = None
+
+
+class FinanceTransactionResponse(BaseModel):
+    id: str
+    kind: str
+    description: str
+    category: str
+    amount: float
+    date: str
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class InvestmentCreate(BaseModel):
+    name: str = ""
+    bank: str = ""
+    amount: float
+    date: str
+
+
+class InvestmentUpdate(BaseModel):
+    name: str | None = None
+    bank: str | None = None
+    amount: float | None = None
+    date: str | None = None
+
+
+class InvestmentResponse(BaseModel):
+    id: str
+    name: str
+    bank: str
+    amount: float
+    date: str
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class InvestmentSnapshotResponse(BaseModel):
+    id: str
+    total: float
+    created_at: datetime
 
     model_config = {"from_attributes": True}
 

@@ -2,11 +2,11 @@
 
 ## 1. Visão geral
 
-Dharma é um aplicativo pessoal de produtividade com oito telas: quadro Kanban, acompanhamento de vagas (Lute, que também busca vagas no backend-br/vagas com curadoria de IA gratuita), metas por período, biblioteca de músicas, scripts reutilizáveis, limpeza de texto, geração do relatório GT (quinzenal) e a Pipeline Leads (proposta comercial em 3 etapas no OpenRouter, com geração do PPTX). O frontend é Next.js 14 (App Router) em React 18 + TypeScript; o backend é FastAPI + SQLAlchemy 2.0 sobre PostgreSQL. Não há autenticação nem multiusuário: a API é aberta e cada instalação usa um único banco.
+Dharma é um aplicativo pessoal de produtividade com nove telas: quadro Kanban, controle financeiro (KPIs do mês, lançamentos e investimentos ao longo do tempo), acompanhamento de vagas (Lute, que também busca vagas no backend-br/vagas com curadoria de IA gratuita), metas por período, biblioteca de músicas, scripts reutilizáveis, limpeza de texto, geração do relatório GT (quinzenal) e a Pipeline Leads (proposta comercial em 3 etapas no OpenRouter, com geração do PPTX). O frontend é Next.js 14 (App Router) em React 18 + TypeScript; o backend é FastAPI + SQLAlchemy 2.0 sobre PostgreSQL. Não há autenticação nem multiusuário: a API é aberta e cada instalação usa um único banco.
 
 Além do site, o repositório tem o **assistente desktop Dharma** (`assistant/dharma.py`): um assistente flutuante em Python/tkinter, controlado por um ícone na bandeja do Windows (mostrar/ocultar) e pelo atalho global `Shift+D`, com um ícone de chat ao lado da figura e as habilidades dentro do próprio chat (ícones com dica ao passar o mouse), chat por texto e voz (modelos gratuitos da OpenRouter, com provedores sem treino na frente) e quatro habilidades fixas — modo dev, foco, backup e criação de card com título gerado por IA. Todo o acesso ao computador passa por `assistant/skills.py`, com caminhos, URLs e comandos fixos no código.
 
-Execução local (descrita em `docker-compose.yml`): `docker compose up` sobe Postgres em `localhost:5433`, API em `http://localhost:8008` e frontend em `http://localhost:3003`. O container do frontend roda o servidor de desenvolvimento (`npm run dev`) com o código vindo do bind mount `./frontend:/app`, então alterações no código aparecem sem rebuild; não existem mais volumes anônimos para `/app/.next` nem build de produção na imagem.
+Execução local (descrita em `docker-compose.yml`): `docker compose up` sobe Postgres em `localhost:5433`, API em `http://localhost:8008` e frontend em `http://localhost:3003`. O container do frontend roda o servidor de desenvolvimento (`npm run dev`) com o código vindo do bind mount `./frontend:/app`, então alterações no código aparecem sem rebuild; não existem mais volumes anônimos para `/app/.next` nem build de produção na imagem. O container do backend também usa bind mount (`./backend:/app`) e roda `uvicorn --reload`, então alterações na API aparecem sem restart (recurso fez falta ao criar a rota de duplicar checklist).
 
 Execução manual: backend com `uvicorn main:app --port 8000` dentro de `backend/` (precisa de `DATABASE_URL` válido); frontend com `npm run dev` dentro de `frontend/` (porta padrão 3000, precisa de `NEXT_PUBLIC_API_URL`).
 
@@ -31,10 +31,10 @@ Camadas internas do backend:
 
 Camadas do frontend:
 
-- **Páginas (App Router):** `frontend/src/app/page.tsx` (`/`), `frontend/src/app/lute/page.tsx` (`/lute`), `frontend/src/app/goals/page.tsx` (`/goals`), `frontend/src/app/songs/page.tsx` (`/songs`), `frontend/src/app/scripts/page.tsx` (`/scripts`), `frontend/src/app/limpar-texto/page.tsx` (`/limpar-texto`), `frontend/src/app/relatorio-gt/page.tsx` (`/relatorio-gt`), `frontend/src/app/pipeline-leads/page.tsx` (`/pipeline-leads`). Todas são componentes `"use client"` e buscam dados no cliente.
+- **Páginas (App Router):** `frontend/src/app/page.tsx` (`/`), `frontend/src/app/lute/page.tsx` (`/lute`), `frontend/src/app/goals/page.tsx` (`/goals`), `frontend/src/app/songs/page.tsx` (`/songs`), `frontend/src/app/scripts/page.tsx` (`/scripts`), `frontend/src/app/limpar-texto/page.tsx` (`/limpar-texto`), `frontend/src/app/relatorio-gt/page.tsx` (`/relatorio-gt`), `frontend/src/app/pipeline-leads/page.tsx` (`/pipeline-leads`), `frontend/src/app/financeiro/page.tsx` (`/financeiro`). Todas são componentes `"use client"` e buscam dados no cliente.
 - **Layout fixo:** `frontend/src/app/layout.tsx` injeta `Sidebar` e `<main className="app-main">` em todas as rotas.
 - **Componentes do Kanban:** `KanbanBoard`, `Column`, `Card`, `CardModal`, `Checklist`, `CreateCard`, `CreateColumn`, `ContextMenu`, `ConfirmModal`, `Toast`, `AppStatus`.
-- **Cliente HTTP:** `frontend/src/lib/api.ts` exporta `API_URL` e os objetos `columnsApi`, `cardsApi`, `checklistsApi`, `labelsApi`, `backupApi`, `songsApi`, `goalsApi`, `settingsApi`, `scriptsApi`, `applicationsApi`, `jobSearchApi`, `pipelineApi`.
+- **Cliente HTTP:** `frontend/src/lib/api.ts` exporta `API_URL` e os objetos `columnsApi`, `cardsApi`, `checklistsApi`, `labelsApi`, `backupApi`, `songsApi`, `goalsApi`, `settingsApi`, `scriptsApi`, `applicationsApi`, `jobSearchApi`, `pipelineApi`, `financeApi`.
 - **Limpeza de texto compartilhada:** `frontend/src/lib/textClean.ts` concentra `PRESETS_KEY`, `parsePhrases`, `serializePhrases`, `normalizeTerm`, `removePhrases` e `readPresets`, usados por `/limpar-texto` e `/relatorio-gt`.
 - **Estilos:** um único arquivo global, `frontend/src/app/globals.css` (variáveis de tema em `:root`).
 
@@ -51,7 +51,7 @@ Assistente desktop (protótipo, separado do site):
 |---|---|---|
 | Bootstrap da API, CORS, rotas, `/health` | `backend/main.py` | `app`, `lifespan`, `run_migrations`, `create_default_columns` |
 | Conexão e sessão do banco | `backend/database.py` | `engine`, `SessionLocal`, `Base`, `get_db` |
-| Modelos ORM | `backend/models.py` | `Column`, `Card`, `Checklist`, `ChecklistItem`, `Label`, `Song`, `JobApplication`, `GoalPeriod`, `GoalCategory`, `Goal`, `Setting`, `Script`, `ScriptStep`, `BackupFile` |
+| Modelos ORM | `backend/models.py` | `Column`, `Card`, `Checklist`, `ChecklistItem`, `Label`, `Song`, `JobApplication`, `GoalPeriod`, `GoalCategory`, `Goal`, `Setting`, `Script`, `ScriptStep`, `BackupFile`, `FinanceTransaction`, `Investment`, `InvestmentSnapshot` |
 | Schemas Pydantic | `backend/schemas.py` | `*Create`, `*Update`, `*Response`, `ReorderRequest` |
 | Colunas do Kanban | `backend/routers/columns.py` | `router` (prefixo `/columns`) |
 | Cards, capa e movimento | `backend/routers/cards.py` | `router` (prefixo `/cards`) |
@@ -60,6 +60,7 @@ Assistente desktop (protótipo, separado do site):
 | Músicas | `backend/routers/songs.py` | `router` (prefixo `/songs`) |
 | Metas (períodos, categorias, metas) | `backend/routers/goals.py` | `router` (prefixo `/goals`) |
 | Candidaturas (Lute) | `backend/routers/applications.py` | `router` (prefixo `/applications`) |
+| Financeiro (transações e investimentos) | `backend/routers/finance.py` | `router` (prefixo `/finance`), `_total_invested`, `_record_snapshot` |
 | Busca de vagas no backend-br/vagas (IA gratuita) | `backend/routers/job_search.py` | `router` (prefixo `/job-search`), `SearchRequest`, `_fetch_issues`, `_job`, `_company_and_role`, `_prompt`, `_ai_selection` |
 | Scripts e passos | `backend/routers/scripts.py` | `router` (prefixo `/scripts`) |
 | Configurações chave-valor | `backend/routers/settings.py` | `router` (prefixo `/settings`) |
@@ -69,6 +70,7 @@ Assistente desktop (protótipo, separado do site):
 | Coluna e card | `frontend/src/app/components/Column.tsx`, `frontend/src/app/components/Card.tsx` | `Column`, `Card`, `CardContent` |
 | Checklist na UI | `frontend/src/app/components/Checklist.tsx` | `Checklist` |
 | Tela de metas | `frontend/src/app/goals/page.tsx` | `GoalsPage` |
+| Tela Financeiro (`/financeiro`) | `frontend/src/app/financeiro/page.tsx` | `FinanceiroPage`, `buildMonthlyBars()`, `formatBRL()`, `parseAmount()` |
 | Tela Lute (vagas) | `frontend/src/app/lute/page.tsx` | `LutePage`, `buildMonths()`, `monthKey()`, `formatDate()`, `handleOpenCard()`, `handleCardSave()`, `handleCardDelete()` |
 | Tela de músicas | `frontend/src/app/songs/page.tsx` | `SongsPage` |
 | Tela de scripts | `frontend/src/app/scripts/page.tsx` | `ScriptsPage` |
@@ -81,6 +83,11 @@ Assistente desktop (protótipo, separado do site):
 | Montagem e validação do PPTX | `backend/pipeline_leads/build.py` | `build_pptx_bytes`, `validate_conteudo`, `fill`, `drop_slides`, `ajusta`, `ajusta_caixa`, `_linhas` |
 | Template da proposta comercial | `backend/pipeline_leads/proposta-modelo.pptx` | (arquivo binário) |
 | Navegação lateral + backup | `frontend/src/app/components/Sidebar.tsx` | `Sidebar` |
+| Busca global `Ctrl+K` | `frontend/src/app/components/GlobalSearch.tsx`, `backend/routers/search.py` | `GlobalSearch`, `global_search`, `cardsApi.search` |
+| PIN de acesso e bloqueio | `frontend/src/app/components/LockScreen.tsx`, `frontend/src/app/components/LockControls.tsx` | `LockScreen`, `LockControls`, `PIN_KEY`, `UNLOCKED_KEY` |
+| Filtros, prazos e arquivo do Kanban | `frontend/src/app/components/KanbanBoard.tsx`, `frontend/src/lib/kanbanOrder.ts` | `updateFilters`, `isDueSoon`, `isOverdue`, `openArchived`, `restoreArchived` |
+| Histórico de etapas da candidatura | `backend/models.py`, `backend/routers/applications.py`, `frontend/src/app/lute/page.tsx` | `ApplicationStageChange`, `update_application` |
+| Fechar modais com Esc | `frontend/src/lib/useEscape.ts` | `useEscape` |
 | Cliente HTTP e tipos | `frontend/src/lib/api.ts` | `request`, `API_URL`, `*Api` |
 | Estilos globais | `frontend/src/app/globals.css` | variáveis em `:root` |
 | Testes de frontend | `frontend/src/__tests__/CardModal.test.tsx`, `frontend/src/__tests__/KanbanBoard.test.tsx` | Vitest + Testing Library |
@@ -129,9 +136,9 @@ Assistente desktop (protótipo, separado do site):
 - **Capa:** a imagem é gravada em `cards.cover_data` (BYTEA) e `cards.cover_content_type`; `cards.cover_url` recebe o caminho `/cards/{id}/cover`. Limite de 5 MB (`MAX_COVER_BYTES`) e exigência de `content_type` iniciando com `image/`.
 
 ### Checklists do card
-- **O que faz:** cria, renomeia, reordena, marca e exclui checklists e itens; exibe barra de progresso e contador `feitos/total`.
+- **O que faz:** cria, renomeia, reordena, duplica, marca e exclui checklists e itens; o nome da checklist é editado inline no cabeçalho (clique no nome abre o input; `Enter`/`blur` salva via `PATCH /checklists/{checklist_id}`, `Esc` cancela) e só o ícone de arrastar (`GripVertical`) carrega `dragHandleProps`; exibe barra de progresso e contador `feitos/total`. O botão de duplicar (`Copy`, título "Duplicar checklist") no cabeçalho da checklist copia a checklist com todos os itens (texto, ordem e estado marcado) e acrescenta a cópia ao fim do card com o nome "<nome> (cópia)".
 - **Arquivos:** `frontend/src/app/components/Checklist.tsx`, `frontend/src/app/components/CardModal.tsx`, `backend/routers/checklists.py`
-- **Pontos de entrada:** componente `Checklist`; rotas `GET/POST /cards/{card_id}/checklists`, `PATCH/DELETE /checklists/{checklist_id}`, `POST /checklists/{checklist_id}/items`, `PATCH/DELETE /checklist-items/{item_id}`, `POST /checklists/reorder`, `POST /checklist-items/reorder`
+- **Pontos de entrada:** componente `Checklist` (`handleDuplicate()`), `checklistsApi.duplicate()`; rotas `GET/POST /cards/{card_id}/checklists`, `POST /checklists/{checklist_id}/duplicate`, `PATCH/DELETE /checklists/{checklist_id}`, `POST /checklists/{checklist_id}/items`, `PATCH/DELETE /checklist-items/{item_id}`, `POST /checklists/reorder`, `POST /checklist-items/reorder`
 - **Detalhes verificados:** quando `position` não é enviado, o backend calcula a próxima posição como último + 1.
 
 ### Etiquetas do card
@@ -158,8 +165,9 @@ Assistente desktop (protótipo, separado do site):
 ### Backup do banco e download
 - **O que faz:** executa `pg_dump` no banco apontado por `DATABASE_URL`, grava o `.sql` na tabela `backup_files` (sem os dados de `backup_files`, via `--exclude-table-data`) e mantém apenas os 10 mais recentes (`MAX_BACKUPS`); o frontend baixa o arquivo gerado.
 - **Arquivos:** `backend/routers/backup.py`, `frontend/src/app/components/Sidebar.tsx`, `backend/Dockerfile`
-- **Pontos de entrada:** `create_backup()`, `list_backups()`, `download_backup()`, `_pg_connection()`; rotas `POST /backup/`, `GET /backup/`, `GET /backup/download/{filename}`; botão "Backup" em `Sidebar.handleBackup()`
-- **Observação:** depende do binário `pg_dump` presente na imagem (`postgresql-client` instalado em `backend/Dockerfile`).
+- **Pontos de entrada:** `generate_backup()`, `create_backup()`, `list_backups()`, `download_backup()`, `_pg_connection()`, `create_startup_backup()` em `main.py`; rotas `POST /backup/`, `GET /backup/`, `GET /backup/download/{filename}`; botão "Backup" em `Sidebar.handleBackup()`
+- **Backup ao iniciar:** cada start da API dispara `create_startup_backup()` em uma thread (o start não espera o `pg_dump`); o log mostra `[backup] criado ao iniciar: <arquivo>`. Falha no `pg_dump` só escreve `[backup] falhou ao iniciar: ...`. Desligue com `DHARMA_BACKUP_ON_START=0`.
+- **Observação:** depende do binário `pg_dump` presente na imagem (`postgresql-client` instalado em `backend/Dockerfile`). A retenção continua em 10 arquivos, então reinícios frequentes não enchem o banco.
 
 ### Metas por período
 - **O que faz:** hierarquia Período → Categoria → Meta. Lista períodos em abas, expande categorias e calcula progresso de cada meta como `(current_value - initial_value) / (target_value - initial_value)`, limitado a 0–100%, com cor por faixa (<33% vermelho, <66% amarelo, acima verde).
@@ -168,11 +176,20 @@ Assistente desktop (protótipo, separado do site):
 - **Observação:** o caminho `/goals/goals/{id}` é consequência do prefixo `/goals` do router somado à rota `/goals/{goal_id}`.
 - **Datas:** `start_date`/`end_date` são strings `YYYY-MM-DD`, não `Date` (ver seção 5).
 
+### Financeiro (controle financeiro)
+- **O que faz:** tela em `/financeiro` com quatro KPIs do mês (saldo, receitas, despesas e total investido), um painel de investimentos com gráfico de evolução do total ao longo do tempo e um painel de lançamentos (receitas e despesas) com gráfico de barras dos últimos 6 meses. Tudo em reais (`Intl.NumberFormat` pt-BR).
+- **Filtro geral:** no cabeçalho há dois seletores, Mês (`Janeiro` a `Dezembro`) e Ano (a partir de 2027), no estado `filter` (`defaultFilter()` usa o mês atual se o ano for 2027+, senão janeiro de 2027). A chave `AAAA-MM` selecionada (`selectedKey`) filtra as transações e os investimentos pela data, os KPIs (inclusive o total investido e a contagem), os pontos do gráfico de investimentos (`monthHistory`, por `created_at`) e o gráfico de barras, que mostra os 6 meses até o mês filtrado.
+- **Lançamentos:** o formulário aceita tipo (despesa/receita), descrição, categoria opcional, valor e data (padrão hoje). Cada linha tem lápis (carrega o lançamento no formulário e salva por `PATCH`) e lixeira (`ConfirmModal`). A lista fica em ordem de data decrescente, com rolagem interna.
+- **Investimentos:** o formulário tem só banco, valor e data (o campo nome saiu; a coluna `name` continua no modelo/API com padrão vazio por compatibilidade, e a lista usa o banco como título). Pode ser criado, editado e excluído sem limite de quantidade. Toda criação, edição ou exclusão grava um `InvestmentSnapshot` com o total investido, e o gráfico de linha mostra os últimos 200 pontos (um ponto único aparece como bolinha).
+- **Arquivos:** `backend/routers/finance.py`, `backend/models.py`, `backend/schemas.py`, `backend/main.py`, `frontend/src/app/financeiro/page.tsx`, `frontend/src/lib/api.ts`, `frontend/src/app/components/Sidebar.tsx`, `frontend/src/app/globals.css`
+- **Pontos de entrada:** componente `FinanceiroPage`, `fetchAll()`, `handleSaveTransaction()`, `handleSaveInvestment()`, `handleEditTransaction()`, `handleEditInvestment()`, `handleConfirmDelete()`; `financeApi` em `api.ts`; rotas `GET/POST /finance/transactions/`, `PATCH/DELETE /finance/transactions/{id}`, `GET/POST /finance/investments/`, `PATCH/DELETE /finance/investments/{id}`, `GET /finance/investments/history`; classes `.finance-*`. Link "Financeiro" (ícone `DollarSign`) na sidebar antes de Scripts.
+- **Observação:** as tabelas novas são criadas por `Base.metadata.create_all` no start da API; as colunas posteriores de `investments` (`bank` e `date`, com a remoção de `institution` e `category`) entram por `ALTER TABLE` em `run_migrations()`. `date` é texto `YYYY-MM-DD` como em `JobApplication.applied_date`. Valores usam `float` como em `Goal`; o histórico de investimentos não é apagado ao excluir um investimento.
+
 ### Lute (acompanhamento de vagas)
-- **O que faz:** tela em `/lute` que registra as candidaturas (empresa, vaga, data e etapa) e mostra os números ao longo do tempo. No topo ficam quatro indicadores (total de candidaturas, neste mês, em andamento e aprovadas) e um gráfico de barras dos últimos 12 meses em SVG, montado no navegador a partir de `applied_date`. Abaixo, o formulário de cadastro (empresa, vaga, data com valor inicial de hoje e etapa) e um kanban de cinco colunas fixas — Não aplicado, Aplicado, Processo seletivo, Negado e Aprovado — com contagem por coluna.
-- **Abrir o card:** clicar em um card do kanban abre um modal (`.lute-modal`) com os campos empresa, vaga, data, etapa e observações. "Salvar" grava tudo por `PATCH /applications/{id}` e move o card se a etapa mudou; "Excluir" fecha o modal e abre o `ConfirmModal` da página; `Esc`, o ✕ e o fundo fecham sem salvar. O clique no fim de um arrasto não abre o modal (`suppressClickRef`, zerado no `mousedown`) e o botão de lixeira do card usa `stopPropagation`. Quando as observações começam com `http(s)://` (é onde a busca de vagas grava a URL da vaga), o modal mostra o link "Abrir link da vaga". O card ganhou `title="Abrir candidatura"` e hover na borda (sem tocar na cor da esquerda, que identifica a etapa).
+- **O que faz:** tela em `/lute` que registra as candidaturas (empresa, vaga, data e etapa) e mostra os números ao longo do tempo. No topo ficam quatro indicadores (total de candidaturas, neste mês, em andamento e aprovadas) e um gráfico de barras dos últimos 12 meses em SVG, montado no navegador a partir de `applied_date`. Abaixo, o formulário de cadastro (empresa, vaga, data com valor inicial de hoje e etapa) e um kanban de cinco colunas fixas — Não aplicado, Aplicado, Processo seletivo, Negado e Aprovado — com contagem por coluna. Cada coluna tem altura máxima de 500px (cerca de 5 cards visíveis) e rola por dentro (`.lute-col-body` com `overflow-y: auto`), então a página não cresce sem limite. Os cards têm `flex-shrink: 0` para manter a altura natural (empresa, vaga e rodapé) dentro da coluna flex; sem isso o flex espremia os cards até só aparecer o nome da empresa. Acima do kanban há uma barra de filtro (`.lute-filter`, campo `cardFilter`) que filtra os cards de todas as colunas por empresa, vaga ou observação, sem diferenciar maiúsculas nem acentos (`normalizeText()`); a contagem de cada coluna reflete os cards filtrados e o botão ✕ limpa o filtro.
+- **Abrir o card:** clicar em um card do kanban abre um modal (`.lute-modal`) com os campos empresa, vaga, data, etapa e observações. "Salvar" grava tudo por `PATCH /applications/{id}` e move o card se a etapa mudou; "Excluir" fecha o modal e abre o `ConfirmModal` da página; `Esc` e o ✕ fecham sem salvar (o clique no fundo não fecha). O clique no fim de um arrasto não abre o modal (`suppressClickRef`, zerado no `mousedown`) e o botão de lixeira do card usa `stopPropagation`. Quando as observações começam com `http(s)://` (é onde a busca de vagas grava a URL da vaga), o modal mostra o link "Abrir link da vaga". O card ganhou `title="Abrir candidatura"` e hover na borda (sem tocar na cor da esquerda, que identifica a etapa).
 - **Arquivos:** `frontend/src/app/lute/page.tsx`, `frontend/src/lib/api.ts`, `backend/routers/applications.py`, `backend/models.py`, `backend/schemas.py`, `frontend/src/app/components/Sidebar.tsx`, `frontend/src/app/globals.css`
-- **Pontos de entrada:** componente `LutePage`, `handleCreate()`, `handleStageChange()`, `handleDrop()`, `handleDelete()`, `fetchApplications()`, `handleOpenCard()`, `handleCloseCard()`, `handleCardSave()`, `handleCardDelete()`; auxiliares `todayISO()`, `formatDate()`, `monthKey()`, `buildMonths()`; constantes `STAGES` (chaves `nao_aplicado`, `aplicado`, `processo_seletivo`, `negado`, `aprovado`); rotas `GET/POST /applications/`, `PATCH/DELETE /applications/{application_id}`
+- **Pontos de entrada:** componente `LutePage`, `handleCreate()`, `handleStageChange()`, `handleDrop()`, `handleDelete()`, `fetchApplications()`, `handleOpenCard()`, `handleCloseCard()`, `handleCardSave()`, `handleCardDelete()`; auxiliares `todayISO()`, `formatDate()`, `monthKey()`, `buildMonths()`, `normalizeText()`; constantes `STAGES` (chaves `nao_aplicado`, `aplicado`, `processo_seletivo`, `negado`, `aprovado`); rotas `GET/POST /applications/`, `PATCH/DELETE /applications/{application_id}`
 - **Observação:** mover um card entre colunas usa o drag-and-drop nativo do HTML5 (sem biblioteca) e grava a nova etapa com `PATCH`; o card aparece de imediato na coluna de destino e, se a chamada falhar, a lista é recarregada. A exclusão usa `ConfirmModal`. O gráfico usa só atributos SVG (`rect`), sem CSS inline. As classes de estilo são `.lute-*`, com a cor da borda esquerda do card por etapa (`stage-<chave>`).
 
 ### Busca de vagas (backend-br/vagas + IA gratuita)
@@ -321,22 +338,59 @@ Assistente desktop (protótipo, separado do site):
 - **Observação:** abas do navegador não têm detecção de duplicidade (abrir de novo cria outra aba); apenas os programas são checados.
 
 ### Navegação e layout
-- **O que faz:** sidebar fixa com links Kanban, Metas, Músicas, Relatório GT, Pipeline Leads, Scripts, Limpar texto, botão de backup e recolhimento ao clicar no logo; todas as páginas herdam o layout.
-- **Arquivos:** `frontend/src/app/layout.tsx`, `frontend/src/app/components/Sidebar.tsx`, `frontend/src/app/globals.css`
-- **Pontos de entrada:** `RootLayout`, componente `Sidebar`, classes `.app-layout`, `.app-main`, `.sidebar`
+- **O que faz:** sidebar fixa com links Kanban, Lute, Metas, Músicas, Relatório GT, Pipeline Leads, Financeiro, Scripts, Limpar texto, os botões Configurações e Backup no rodapé e recolhimento ao clicar no logo; todas as páginas herdam o layout.
+- **Personalizar a sidebar:** o botão "Configurações" (ícone de controles, sempre visível) abre um modal com um checkbox por item do menu e duas setas por linha (subir/descer). Desmarcar esconde o link sem apagar a página, que continua acessível pela URL. A ordem vale para a barra na hora. "Mostrar tudo" devolve todos os itens e "Concluir"/`Esc` fecham o modal (o clique no fundo não fecha).
+- **Telas pequenas:** abaixo de 900 px a barra vira menu fora da tela, aberto pelo botão de menu no canto superior esquerdo (`sidebar-mobile-toggle`); um fundo escuro (`sidebar-scrim`) cobre o conteúdo e fecha o menu ao clique. O conteúdo perde a margem esquerda e ganha um respiro no topo.
+- **Barra recolhida:** cada link leva `title` com o nome, então o ícone sozinho mostra o rótulo ao passar o mouse.
+- **Arquivos:** `frontend/src/app/layout.tsx`, `frontend/src/app/components/Sidebar.tsx`, `frontend/src/app/components/LockControls.tsx`, `frontend/src/app/globals.css`
+- **Pontos de entrada:** `RootLayout`, componente `Sidebar`, constantes `NAV_ITEMS`, `HIDDEN_KEY` (`sidebar-hidden-items`), `ORDER_KEY` (`sidebar-order-items`), `HIDDEN_STORAGE`/`ORDER_STORAGE` no navegador; funções `parseHidden()`, `parseOrder()`, `saveHidden()`, `saveOrder()`, `moveItem()`, `toggleItem()`; classes `.app-layout`, `.app-main`, `.sidebar`, `.sidebar-settings-*`, `.sidebar-mobile-toggle`, `.sidebar-scrim`
+- **Observação:** as preferências são listas JSON. O navegador (`localStorage`) é lido primeiro e a tabela `settings` confirma em seguida. Os links usam `next/link` (navegação no cliente), então a sidebar não é remontada ao trocar de página; na primeira carga, a lista só é desenhada depois de ler o `localStorage` (estado `ready`, ligado no mesmo `useEffect`), o que evita mostrar os itens ocultos por um instante antes de escondê-los. Sem API a escolha fica só no navegador e aparece um aviso. A ordem é completada com os itens novos que ainda não estão na lista salva.
+
+### PIN de acesso
+- **O que faz:** um PIN de 4 a 8 números, definido no bloco "PIN de acesso" do modal de configurações da sidebar, cobre o site com a tela de bloqueio ao abrir. "Bloquear agora" tranca na hora; "Remover PIN" volta ao acesso direto.
+- **Arquivos:** `frontend/src/app/components/LockScreen.tsx`, `frontend/src/app/components/LockControls.tsx`, `frontend/src/app/layout.tsx`
+- **Pontos de entrada:** componentes `LockScreen` (envolve o layout) e `LockControls`; constantes `PIN_KEY` (`app-pin` em `settings`) e `UNLOCKED_KEY` (`dharma-unlocked` na sessão do navegador; o evento `dharma-lock` pede o bloqueio imediato)
+- **Limite conhecido:** é uma trava de acesso casual, não autenticação. A API continua aberta, e o PIN fica legível na tabela `settings` para quem tiver acesso ao banco. Proteção real exige token na API.
+
+### Busca global (Ctrl+K)
+- **O que faz:** `Ctrl+K` (ou `Cmd+K`) abre uma paleta que procura cards, candidaturas, músicas, scripts e metas. As setas navegam, `Enter` abre e `Esc`/✕ fecham. Um card abre no modal do Kanban (`?card=<id>`), uma candidatura abre no Lute (`?card=<id>`) e um script abre já expandido (`?script=<id>`); os demais levam à tela correspondente.
+- **Arquivos:** `frontend/src/app/components/GlobalSearch.tsx`, `frontend/src/app/layout.tsx`, `backend/routers/search.py`, `frontend/src/lib/api.ts`
+- **Pontos de entrada:** componente `GlobalSearch`, `cardsApi.search()`, rota `GET /search/?q=`, `global_search()`
+- **Observação:** a busca espera 220 ms após a digitação e usa `ILIKE` em cada tabela, no máximo 5 resultados por tipo. Cards arquivados ficam fora do resultado.
+
+### Filtros, prazos e arquivo no Kanban
+- **Filtros salvos:** o botão de funil no cabeçalho abre uma barra com busca por título/descrição, seleção de etiqueta e a opção "Só prazos até amanhã", além do contador `visíveis de total`. Cada mudança fica em `localStorage` e na chave `kanban-filters` de `settings`, então o filtro volta ao recarregar.
+- **Aviso de prazo:** cards com prazo até o dia seguinte (ou atrasados) ganham borda esquerda vermelha (`.card.due-soon`), e uma faixa no topo lista os primeiros seis com o nome do card; clicar abre o card. Atrasados aparecem em vermelho.
+- **Arrastar com filtro ativo:** o índice do arrasto é da lista visível, não da lista completa. `planCardDrop()` acha o card no índice de destino, insere na lista real da coluna e renumera as colunas de origem e destino, então cards escondidos pelo filtro não recebem posições erradas.
+- **Cards arquivados:** o menu "Mais opções" e o menu de contexto do card ("Arquivar") tiram o card do quadro sem apagar. Em "Cards arquivados" dá para restaurar ou excluir de vez. `GET /cards/?archived=true` devolve só os arquivados; o padrão segue `false`.
+- **Arquivos:** `frontend/src/app/components/KanbanBoard.tsx`, `frontend/src/app/components/Card.tsx`, `frontend/src/app/components/ContextMenu.tsx`, `frontend/src/lib/kanbanOrder.ts`, `backend/routers/cards.py`
+- **Pontos de entrada:** `updateFilters()`, `handleCardArchive()`, `openArchived()`, `restoreArchived()`, `deleteArchived()`, `isDueSoon()`, `isOverdue()`, `planCardDrop()`; `PATCH /cards/{id}` com `archived`; constantes `FILTERS_KEY`/`FILTERS_STORAGE`
+
+### Desfazer exclusão
+- **O que faz:** ao confirmar a exclusão de um card, música ou candidatura, o item sai da tela na hora e a API só é chamada 6 segundos depois. Nesse intervalo o toast mostra "Desfazer", que cancela o prazo e recarrega a lista. Se o prazo terminar, a exclusão acontece e o toast some.
+- **Arquivos:** `frontend/src/app/components/Toast.tsx`, `frontend/src/app/components/KanbanBoard.tsx`, `frontend/src/app/songs/page.tsx`, `frontend/src/app/lute/page.tsx`
+- **Pontos de entrada:** props `actionLabel`/`onAction`/`duration` do `Toast`; `handleConfirmDeleteCard()`/`handleUndoDelete()` (`UNDO_MS = 6000`), `handleDelete()`/`handleUndoSong()`, `handleDelete()`/`handleUndoDelete()` do Lute
+- **Observação:** sair da tela antes dos 6 s (link, aba fechada ou recarregada) conclui a exclusão na hora. O componente guarda o id pendente e envia o `DELETE` com `keepalive` no `pagehide` e ao desmontar, então a chamada não se perde na navegação. O `ConfirmModal` continua sendo a confirmação.
+
+### `Esc` em todos os modais
+- **O que faz:** `Esc` fecha o modal aberto, como já acontecia no Lute e nas configurações. No modal de card, `Esc` fecha primeiro o popup aberto (prazo, etiquetas ou confirmação) e só depois o modal, salvando edições pendentes.
+- **Arquivos:** `frontend/src/lib/useEscape.ts`, `frontend/src/app/components/ConfirmModal.tsx`, `frontend/src/app/components/CardModal.tsx`, páginas de músicas, metas e limpar texto
+- **Pontos de entrada:** hook `useEscape(onClose, enabled)` (registra o `keydown` em `window` e só age quando habilitado)
+- **Regra:** nenhum modal fecha com clique no fundo (overlay). Todos fecham só pelos próprios botões (✕, Cancelar, Concluir, Salvar) ou por `Esc`. Isso vale para `ConfirmModal`, modal de card, popups de prazo e etiquetas, card do Lute, formulários de músicas e metas, palavras salvas, configurações da sidebar, paleta de busca e cards arquivados.
 
 ### Estados de carregamento e erro da API
-- **O que faz:** mostra "Conectando com o servidor..." enquanto carrega e uma tela de erro com "Tentar novamente" se a primeira carga falhar (pensado para o cold start do Render); erros após a primeira carga bem-sucedida não trocam a tela.
-- **Arquivos:** `frontend/src/app/components/AppStatus.tsx`, `frontend/src/app/components/KanbanBoard.tsx`, `frontend/src/app/goals/page.tsx`, `frontend/src/app/songs/page.tsx`, `frontend/src/app/scripts/page.tsx`
-- **Pontos de entrada:** `AppLoader`, `AppLoadError`, `hasLoadedRef`, `handleRetry()`
+- **O que faz:** mostra um esqueleto com o formato da tela enquanto os dados chegam e uma tela de erro com "Tentar novamente" se a primeira carga falhar (pensado para o cold start do Render); erros após a primeira carga bem-sucedida não trocam a tela.
+- **Arquivos:** `frontend/src/app/components/AppStatus.tsx`, `frontend/src/app/components/KanbanBoard.tsx`, `frontend/src/app/goals/page.tsx`, `frontend/src/app/songs/page.tsx`, `frontend/src/app/scripts/page.tsx`, `frontend/src/app/lute/page.tsx`
+- **Pontos de entrada:** `AppLoader`, `AppLoadError`, `ListSkeleton`, `BoardSkeleton`, `hasLoadedRef`, `handleRetry()`
+- **Observação:** Kanban e Lute mostram `BoardSkeleton`/`ListSkeleton`; músicas e scripts usam `ListSkeleton`. As classes são `.skeleton*`, com animação de brilho.
 
 ### Feedback ao usuário (Toasts e confirmações)
-- **O que faz:** substitui `alert`/`confirm` do navegador por Toast com barra de progresso (3 s) e modal de confirmação para ações destrutivas.
+- **O que faz:** substitui `alert`/`confirm` do navegador por Toast com barra de progresso (3 s) e modal de confirmação para ações destrutivas. O Toast aceita uma ação ("Desfazer") e uma duração própria.
 - **Arquivos:** `frontend/src/app/components/Toast.tsx`, `frontend/src/app/components/ConfirmModal.tsx`, `skills/identidade-visual.md`
-- **Pontos de entrada:** componentes `Toast`, `ConfirmModal`
+- **Pontos de entrada:** componentes `Toast` (`message`, `type`, `onClose`, `actionLabel`, `onAction`, `duration`), `ConfirmModal`
 
 ### Inicialização do banco (migrações leves e colunas padrão)
-- **O que faz:** no start da API cria as tabelas ausentes, aplica dois `ALTER TABLE` idempotentes para as colunas de capa e, se não existir nenhuma coluna, cria "Backlog", "A Fazer", "Fazendo", "Feito".
+- **O que faz:** no start da API cria as tabelas ausentes, aplica `ALTER TABLE` idempotentes para as colunas de capa e `archived` e, se não existir nenhuma coluna, cria "Backlog", "A Fazer", "Fazendo", "Feito". Também dispara o backup de início (ver "Backup do banco e download").
 - **Arquivos:** `backend/main.py`
 - **Pontos de entrada:** `lifespan`, `run_migrations()`, `create_default_columns()`
 - **Observação:** não há ferramenta de migração versionada (Alembic ou similar); alterações de schema em tabelas existentes precisam ser adicionadas a `run_migrations()`.
@@ -361,7 +415,7 @@ Todas as chaves primárias são `String` com UUID v4 gerado no Python (`generate
 - **Relações:** 1:N com `cards` (delete-orphan)
 
 ### Tabela `cards`
-- **Campos principais:** `id`, `column_id`, `title`, `cover_url`, `cover_data` (BYTEA), `cover_content_type`, `deadline`, `description`, `position`, `created_at`, `updated_at`
+- **Campos principais:** `id`, `column_id`, `title`, `cover_url`, `cover_data` (BYTEA), `cover_content_type`, `deadline`, `description`, `archived` (Boolean, padrão `false`), `position`, `created_at`, `updated_at`
 - **Arquivos:** `backend/models.py`, `backend/routers/cards.py`, `backend/schemas.py`
 - **Relações:** pertence a `columns` via `column_id`; 1:N com `checklists` e `labels` (ambos delete-orphan)
 
@@ -402,7 +456,13 @@ Todas as chaves primárias são `String` com UUID v4 gerado no Python (`generate
 ### Tabela `job_applications`
 - **Campos principais:** `id`, `company`, `role`, `applied_date` (String `YYYY-MM-DD`), `stage` (padrão `"aplicado"`), `notes` (Text), `created_at`, `updated_at`
 - **Arquivos:** `backend/models.py`, `backend/routers/applications.py`
-- **Observação:** `stage` guarda uma das chaves fixas da tela (`nao_aplicado`, `aplicado`, `processo_seletivo`, `negado`, `aprovado`), sem tabela de etapas.
+- **Observação:** `stage` guarda uma das chaves fixas da tela (`nao_aplicado`, `aplicado`, `processo_seletivo`, `negado`, `aprovado`). Cada mudança de etapa gera uma linha em `application_stage_changes` (ver seção 5).
+
+### Tabela `application_stage_changes`
+- **Campos principais:** `id`, `application_id` (FK para `job_applications`), `stage`, `created_at`
+- **Arquivos:** `backend/models.py`, `backend/routers/applications.py`
+- **Relações:** pertence a `job_applications` (delete-orphan, ordenado por `created_at`)
+- **Observação:** `POST /applications/` grava a etapa inicial e `PATCH` grava uma linha nova quando `stage` muda. O `JobApplicationResponse` devolve `history`; a tela do Lute mostra "Histórico de etapas" no modal.
 
 ### Tabela `scripts`
 - **Campos principais:** `id`, `name`, `created_at`, `updated_at`
@@ -541,6 +601,28 @@ Ao criar, alterar, mover ou remover uma funcionalidade, rota, modelo de dados, v
 
 | Data | Mudança |
 |---|---|
+| 2026-12-26 | Modais: `.modal` ganhou altura máxima (`calc(100vh - 48px)`; `calc(100vh - 96px)` dentro de `.modal-overlay-scroll`) e layout em coluna flexível; `.modal-header`, `.modal-labels-bar`, `.modal-footer` e a capa de `.trello-modal` ficam fixos e `.modal-body` rola por dentro. `.confirm-modal` também tem altura máxima com rolagem interna. |
+| 2026-12-26 | Financeiro: campo categoria do investimento renomeado para banco (`Investments.bank`, migração troca a coluna `category` por `bank`); adicionado filtro geral de mês e ano (ano a partir de 2027) que filtra KPIs, listas, gráfico de investimentos e gráfico de barras (6 meses até o mês filtrado). |
+| 2026-12-26 | Investimentos: removido o campo nome do formulário (fica categoria, valor e data); `InvestmentCreate.name` virou opcional com padrão `""` e a lista mostra a categoria como título. |
+| 2026-12-26 | Investimentos: cadastro passou a ter nome, categoria, data e valor; `Investments` ganhou `category` e `date` (coluna `institution` removida, com `ALTER TABLE` em `run_migrations`), `financeApi` e o formulário/lista da tela refletem os campos. |
+| 2026-12-26 | Criada a tela Financeiro (`/financeiro`): KPIs do mês, lançamentos de receita/despesa com edição e exclusão, investimentos em vários locais com criação/edição/exclusão e gráfico de evolução do total (`InvestmentSnapshot`), gráfico de barras dos últimos 6 meses; backend `routers/finance.py`, tabelas `finance_transactions`, `investments` e `investment_snapshots`, `financeApi` e link na sidebar. |
+| 2026-12-26 | Sidebar: links trocados de `<a>` para `next/link` e menu só renderiza após ler o `localStorage` (`ready`), acabando com o piscar de itens ocultos ao trocar de página/carregar. |
+| 2026-12-26 | Lute: `.lute-card` ganhou `flex-shrink: 0` para os cards não serem espremidos dentro de `.lute-col-body` (agora a coluna rola e os cards mantêm o tamanho de antes). |
+| 2026-12-26 | Lute: colunas com altura máxima de 500px e scroll interno (`.lute-col-body`) e barra de filtro de cards acima do kanban (`cardFilter`, `normalizeText()`, `.lute-filter`). |
+| 2026-12-26 | Nome da checklist passou a ser editável inline no cabeçalho (`Checklist.tsx`: estados `name`/`editingName`/`nameDraft`, `handleRename()` via `checklistsApi.update()`; nova classe `.checklist-name-input`); `dragHandleProps` foi para o ícone de arrastar. |
+| 2026-12-26 | `docker-compose.yml`: serviço `backend` passou a rodar `uvicorn main:app --reload` (o bind mount já existia), porque sem reload a rota nova `/checklists/{id}/duplicate` respondia 404 `Not Found` até reiniciar o container. |
+| 2026-12-26 | Checklist do card ganhou botão de duplicar: rota `POST /checklists/{checklist_id}/duplicate` copia a checklist com todos os itens (texto, ordem e `is_checked`) e a põe no fim do card como "<nome> (cópia)"; `checklistsApi.duplicate()` e o botão `Copy` no cabeçalho de `Checklist` (o modal acrescenta a cópia à lista local). |
+| 2026-12-11 | Arrastar card com filtro ativo não grava mais posições erradas: `planCardDrop()` monta a ordem a partir da lista completa e renumera origem e destino (testes em `kanbanOrder.test.ts`). Exclusão pendente passou a ser enviada ao sair da tela, via `keepalive`. |
+| 2026-12-11 | Backup automático ao iniciar: `generate_backup()` foi extraído da rota e `create_startup_backup()` roda em thread no `lifespan` (`DHARMA_BACKUP_ON_START=0` desliga); cada start grava mais um `.sql` na tabela, com retenção de 10. |
+| 2026-12-11 | Busca global com `Ctrl+K` (`GlobalSearch` + `GET /search/?q=`), abrindo card (`?card=`), candidatura (`?card=`) e script (`?script=`) direto no item. |
+| 2026-12-11 | Kanban ganhou filtros salvos (busca, etiqueta, prazos até amanhã) na chave `kanban-filters`, faixa de prazos próximos, borda vermelha nos cards vencendo e cards arquivados (`archived` + `GET /cards/?archived=true`, "Arquivar" no menu de contexto). |
+| 2026-12-11 | Exclusão de card, música e candidatura virou adiável: o item sai da tela na hora, a API é chamada 6 s depois e o toast oferece "Desfazer" (novas props `actionLabel`/`onAction`/`duration` no `Toast`). |
+| 2026-12-11 | Sidebar: ordem dos itens editável com setas no modal de configurações (`sidebar-order-items`), dica de nome nos ícones quando recolhida e menu fora da tela abaixo de 900 px com botão de menu e fundo escuro. |
+| 2026-12-11 | PIN de acesso opcional: `LockScreen` cobre o layout e pede o PIN de `app-pin` (4 a 8 números); `LockControls` no modal da sidebar define, troca, remove e dispara "Bloquear agora". Não substitui autenticação na API. |
+| 2026-12-11 | Histórico de etapas no Lute: nova tabela `application_stage_changes`, gravada na criação e em cada troca de etapa; o modal mostra "Histórico de etapas" com data e hora. |
+| 2026-12-11 | `Esc` passou a fechar todos os modais (`useEscape` em `ConfirmModal`, músicas, metas, limpar texto e sidebar) e, no modal de card, fecha primeiro o popup aberto. Esqueletos de carregamento (`ListSkeleton`, `BoardSkeleton`) substituíram o spinner em Kanban, músicas, scripts e Lute. |
+| 2026-12-11 | Nenhum modal fecha mais com clique fora: removido o `onClick` de fechamento dos overlays de `ConfirmModal`, card do Lute, músicas, metas (3), palavras salvas, configurações da sidebar e popups de prazo/etiquetas do `CardModal`. Os modais fecham só pelos próprios botões ou por `Esc`. |
+| 2026-12-11 | Sidebar ganhou personalização: botão "Configurações" no rodapé abre um modal com um checkbox por item do menu (`NAV_ITEMS`) para ocultar/habilitar cada link; a lista de caminhos ocultos fica na chave `sidebar-hidden-items` de `settings` (fallback em `localStorage` na chave `dharma-sidebar-hidden`), com "Mostrar tudo" para restaurar. Estilos novos `.sidebar-settings-*` e `.sidebar-bottom` virou coluna. |
 | 2026-12-01 | Campo Vaga nos cards do kanban do Lute truncado em 20 caracteres (`CARD_ROLE_MAX` + `truncate()` em `frontend/src/app/lute/page.tsx`), com o texto completo no `title`; o modal e o formulário seguem mostrando a vaga inteira. |
 | 2026-12-01 | Card do kanban do Lute passou a abrir em modal (`.lute-modal`): clique no card mostra empresa, vaga, data, etapa e observações, com "Salvar" (`PATCH /applications/{id}`), "Excluir" (vai para o `ConfirmModal`), `Esc`/✕/fundo para fechar e o link "Abrir link da vaga" quando a observação é uma URL; o clique após um arrasto não abre o modal (`suppressClickRef`) e o botão de excluir do card parou de bubblar para o clique do card. Estilos novos `.lute-modal*`, `.lute-field textarea` e hover na borda do card; testes em `frontend/src/__tests__/LutePage.test.tsx`. |
 | 2026-11-30 | Busca do Lute ganhou seis atalhos de busca no Google (`GOOGLE_QUERIES`: Solides, Gupy, Inhire, por setor, automação/n8n e por cidade), cada um abrindo a consulta pronta em nova aba; estilos `.lute-queries-*` e `.lute-query*`. |

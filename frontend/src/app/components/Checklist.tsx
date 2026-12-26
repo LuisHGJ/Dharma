@@ -1,14 +1,14 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd"
-import { Plus, Trash2, Check, GripVertical } from "lucide-react"
+import { Plus, Trash2, Check, GripVertical, Copy } from "lucide-react"
 import { checklistsApi, Checklist as ChecklistType, ChecklistItem } from "@/lib/api"
 import ConfirmModal from "./ConfirmModal"
 
 interface ChecklistProps {
   checklist: ChecklistType
-  onUpdated: (deletedId?: string) => void
+  onUpdated: (deletedId?: string, created?: ChecklistType) => void
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   dragHandleProps?: any
 }
@@ -19,6 +19,22 @@ export default function Checklist({ checklist, onUpdated, dragHandleProps }: Che
   const [items, setItems] = useState<ChecklistItem[]>(checklist.items)
   const [editingItemId, setEditingItemId] = useState<string | null>(null)
   const [editingText, setEditingText] = useState("")
+  const [name, setName] = useState(checklist.name)
+  const [editingName, setEditingName] = useState(false)
+  const [nameDraft, setNameDraft] = useState(checklist.name)
+
+  useEffect(() => {
+    setName(checklist.name)
+  }, [checklist.name])
+
+  const handleRename = async () => {
+    const trimmed = nameDraft.trim()
+    setEditingName(false)
+    if (!trimmed || trimmed === name) return
+    await checklistsApi.update(checklist.id, { name: trimmed })
+    setName(trimmed)
+    onUpdated()
+  }
 
   const handleAddItem = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -56,6 +72,11 @@ export default function Checklist({ checklist, onUpdated, dragHandleProps }: Che
     onUpdated(checklist.id)
   }
 
+  const handleDuplicate = async () => {
+    const created = await checklistsApi.duplicate(checklist.id)
+    onUpdated(undefined, created)
+  }
+
   const handleDragEnd = async (result: DropResult) => {
     const { source, destination } = result
     if (!destination) return
@@ -75,10 +96,35 @@ export default function Checklist({ checklist, onUpdated, dragHandleProps }: Che
   return (
     <>
       <div className="checklist">
-        <div className="checklist-header" {...dragHandleProps}>
-          <GripVertical size={14} className="checklist-drag-icon" />
-          <span className="checklist-name">{checklist.name}</span>
+        <div className="checklist-header">
+          <span className="checklist-drag-icon" {...dragHandleProps}>
+            <GripVertical size={14} />
+          </span>
+          {editingName ? (
+            <input
+              className="checklist-name-input"
+              value={nameDraft}
+              onChange={(e) => setNameDraft(e.target.value)}
+              onBlur={handleRename}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") handleRename()
+                if (e.key === "Escape") setEditingName(false)
+              }}
+              autoFocus
+            />
+          ) : (
+            <span
+              className="checklist-name"
+              title="Clique para renomear"
+              onClick={() => { setEditingName(true); setNameDraft(name) }}
+            >
+              {name}
+            </span>
+          )}
           <span className="checklist-count">{checked}/{total}</span>
+          <button className="btn-icon" title="Duplicar checklist" onClick={handleDuplicate}>
+            <Copy size={14} />
+          </button>
           <button className="btn-icon" onClick={() => setShowConfirm(true)}>
             <Trash2 size={14} />
           </button>
@@ -156,7 +202,7 @@ export default function Checklist({ checklist, onUpdated, dragHandleProps }: Che
       {showConfirm && (
         <ConfirmModal
           title="Deletar checklist"
-          message={`Tem certeza que deseja deletar a checklist "${checklist.name}"?`}
+          message={`Tem certeza que deseja deletar a checklist "${name}"?`}
           onConfirm={handleDelete}
           onCancel={() => setShowConfirm(false)}
         />

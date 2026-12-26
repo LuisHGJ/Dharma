@@ -16,6 +16,8 @@ services:
 
   backend:
     build: ./backend
+    # --reload: o código vem do bind mount, então alterações na API aparecem sem restart.
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
     ports:
       - '8008:8000'
     depends_on:

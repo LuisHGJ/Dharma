@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import './globals.css'
 import Sidebar from './components/Sidebar'
+import GlobalSearch from './components/GlobalSearch'
+import LockScreen from './components/LockScreen'
 
 export const metadata: Metadata = {
   title: 'Dharma',
@@ -18,10 +20,13 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <body>
-        <div className="app-layout">
-          <Sidebar />
-          <main className="app-main">{children}</main>
-        </div>
+        <LockScreen>
+          <div className="app-layout">
+            <Sidebar />
+            <GlobalSearch />
+            <main className="app-main">{children}</main>
+          </div>
+        </LockScreen>
       </body>
     </html>
   )

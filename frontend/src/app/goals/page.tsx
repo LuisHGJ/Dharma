@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react"
 import { Target, Plus, Pencil, Trash2, ChevronDown, ChevronRight } from "lucide-react"
 import { goalsApi, GoalPeriod, GoalCategory, Goal } from "@/lib/api"
+import { useEscape } from "@/lib/useEscape"
 import ConfirmModal from "../components/ConfirmModal"
 import { AppLoader, AppLoadError } from "../components/AppStatus"
 
@@ -44,6 +45,9 @@ export default function GoalsPage() {
   const [categoryColor, setCategoryColor] = useState("681314")
 
   const [showGoalForm, setShowGoalForm] = useState(false)
+  useEscape(() => setShowPeriodForm(false), showPeriodForm)
+  useEscape(() => setShowCategoryForm(false), showCategoryForm)
+  useEscape(() => setShowGoalForm(false), showGoalForm)
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null)
   const [goalCategoryId, setGoalCategoryId] = useState<string | null>(null)
   const [goalName, setGoalName] = useState("")
@@ -358,7 +362,7 @@ export default function GoalsPage() {
       )}
 
       {showPeriodForm && (
-        <div className="modal-overlay" onClick={() => setShowPeriodForm(false)}>
+        <div className="modal-overlay">
           <div className="modal songs-form-modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h2>{editingPeriod ? "Editar periodo" : "Novo periodo"}</h2>
@@ -387,7 +391,7 @@ export default function GoalsPage() {
       )}
 
       {showCategoryForm && (
-        <div className="modal-overlay" onClick={() => setShowCategoryForm(false)}>
+        <div className="modal-overlay">
           <div className="modal songs-form-modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h2>{editingCategory ? "Editar categoria" : "Nova categoria"}</h2>
@@ -422,7 +426,7 @@ export default function GoalsPage() {
       )}
 
       {showGoalForm && (
-        <div className="modal-overlay" onClick={() => setShowGoalForm(false)}>
+        <div className="modal-overlay">
           <div className="modal songs-form-modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h2>{editingGoal ? "Editar meta" : "Nova meta"}</h2>

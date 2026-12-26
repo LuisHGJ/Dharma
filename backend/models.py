@@ -31,6 +31,7 @@ class Card(Base):
     cover_content_type: Mapped[str | None] = mapped_column(String, nullable=True)
     deadline: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    archived: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
@@ -109,6 +110,25 @@ class JobApplication(Base):
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    history: Mapped[list["ApplicationStageChange"]] = relationship(
+        "ApplicationStageChange",
+        back_populates="application",
+        cascade="all, delete-orphan",
+        order_by="ApplicationStageChange.created_at",
+    )
+
+
+class ApplicationStageChange(Base):
+    """Registro de cada etapa de uma candidatura, para medir tempo em cada fase."""
+
+    __tablename__ = "application_stage_changes"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=generate_uuid)
+    application_id: Mapped[str] = mapped_column(String, ForeignKey("job_applications.id"), nullable=False)
+    stage: Mapped[str] = mapped_column(String, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+    application: Mapped["JobApplication"] = relationship("JobApplication", back_populates="history")
 
 
 class GoalPeriod(Base):
@@ -198,3 +218,41 @@ class BackupFile(Base):
     filename: Mapped[str] = mapped_column(String, nullable=False, unique=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     data: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+
+
+class FinanceTransaction(Base):
+    """Lançamento financeiro: receita (kind=income) ou despesa (kind=expense)."""
+
+    __tablename__ = "finance_transactions"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=generate_uuid)
+    kind: Mapped[str] = mapped_column(String, nullable=False, default="expense")
+    description: Mapped[str] = mapped_column(String, nullable=False)
+    category: Mapped[str] = mapped_column(String, nullable=False, default="")
+    amount: Mapped[float] = mapped_column(default=0)
+    date: Mapped[str] = mapped_column(String, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class Investment(Base):
+    """Valor investido em um lugar (conta, corretora, banco, tesouro etc.)."""
+
+    __tablename__ = "investments"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=generate_uuid)
+    name: Mapped[str] = mapped_column(String, nullable=False)
+    bank: Mapped[str] = mapped_column(String, nullable=False, default="")
+    amount: Mapped[float] = mapped_column(default=0)
+    date: Mapped[str] = mapped_column(String, nullable=False, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class InvestmentSnapshot(Base):
+    """Total investido depois de cada mudança, para o gráfico de evolução."""
+
+    __tablename__ = "investment_snapshots"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=generate_uuid)
+    total: Mapped[float] = mapped_column(default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)

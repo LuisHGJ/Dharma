@@ -1,16 +1,20 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { Briefcase, ExternalLink, Loader2, Plus, Search, Sparkles, Trash2, TrendingUp } from "lucide-react"
+import { Briefcase, ExternalLink, Loader2, Plus, Search, Sparkles, Trash2, TrendingUp, X } from "lucide-react"
 import {
   applicationsApi,
+  API_URL,
   jobSearchApi,
   JobApplication,
   JobSearchResponse,
   JobSearchResult,
 } from "@/lib/api"
 import ConfirmModal from "../components/ConfirmModal"
-import { AppLoader, AppLoadError } from "../components/AppStatus"
+import Toast from "../components/Toast"
+import { ListSkeleton, AppLoadError } from "../components/AppStatus"
+
+const UNDO_MS = 6000
 
 // Etiquetas do repositório backend-br/vagas oferecidas na busca.
 const SEARCH_LABELS = ["PJ", "Júnior", "Remoto"]
@@ -42,6 +46,11 @@ const STAGES = [
   { key: "negado", label: "Negado" },
   { key: "aprovado", label: "Aprovado" },
 ]
+
+// minúsculas e sem acentos, para o filtro achar "joao" e "João"
+function normalizeText(text: string) {
+  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+}
 
 function todayISO() {
   const d = new Date()
@@ -105,6 +114,7 @@ export default function LutePage() {
   const [addingJob, setAddingJob] = useState<number | null>(null)
   const [addedJobs, setAddedJobs] = useState<number[]>([])
   const [openCardId, setOpenCardId] = useState<string | null>(null)
+  const [cardFilter, setCardFilter] = useState("")
   const [cardForm, setCardForm] = useState({
     company: "",
     role: "",
@@ -114,7 +124,12 @@ export default function LutePage() {
   })
   const [cardError, setCardError] = useState("")
   const [cardSaving, setCardSaving] = useState(false)
+  const [undo, setUndo] = useState<JobApplication | null>(null)
+  const [toast, setToast] = useState<string | null>(null)
   const hasLoadedRef = useRef(false)
+  const deleteTimerRef = useRef<number | null>(null)
+  const pendingDeleteRef = useRef<string | null>(null)
+  const deepLinkRef = useRef(false)
   // O card é arrastável: o clique logo depois de um arrasto não deve abrir o modal.
   const suppressClickRef = useRef(false)
 
@@ -139,6 +154,38 @@ export default function LutePage() {
   useEffect(() => {
     fetchApplications()
   }, [fetchApplications])
+
+  // se sair da página antes do prazo do "Desfazer", conclui a exclusão na hora
+  useEffect(() => {
+    const flushPendingDelete = () => {
+      if (deleteTimerRef.current) {
+        window.clearTimeout(deleteTimerRef.current)
+        deleteTimerRef.current = null
+      }
+      const id = pendingDeleteRef.current
+      if (!id) return
+      pendingDeleteRef.current = null
+      // keepalive envia a exclusão mesmo ao fechar ou trocar de página
+      fetch(`${API_URL}/applications/${id}`, { method: "DELETE", keepalive: true }).catch(() => {})
+    }
+    const handlePageHide = () => flushPendingDelete()
+    window.addEventListener("pagehide", handlePageHide)
+    return () => {
+      window.removeEventListener("pagehide", handlePageHide)
+      flushPendingDelete()
+    }
+  }, [])
+
+  // abre a candidatura vinda da busca global (?card=<id>), uma vez só
+  useEffect(() => {
+    if (deepLinkRef.current || applications.length === 0) return
+    const cardId = new URLSearchParams(window.location.search).get("card")
+    if (!cardId) return
+    deepLinkRef.current = true
+    const found = applications.find((item) => item.id === cardId)
+    if (found) handleOpenCard(found)
+    window.history.replaceState({}, "", window.location.pathname)
+  }, [applications])
 
   // Esc fecha o modal da candidatura.
   useEffect(() => {
@@ -196,10 +243,35 @@ export default function LutePage() {
     if (application) await handleStageChange(application, stage)
   }
 
-  const handleDelete = async () => {
+  // exclui da lista na hora e só chama a API depois do prazo do "Desfazer"
+  const handleDelete = () => {
     if (!deleteConfirm) return
-    await applicationsApi.delete(deleteConfirm.id)
+    const application = deleteConfirm
     setDeleteConfirm(null)
+    setApplications((prev) => prev.filter((item) => item.id !== application.id))
+    setUndo(application)
+    if (deleteTimerRef.current) window.clearTimeout(deleteTimerRef.current)
+    pendingDeleteRef.current = application.id
+    deleteTimerRef.current = window.setTimeout(async () => {
+      deleteTimerRef.current = null
+      pendingDeleteRef.current = null
+      try {
+        await applicationsApi.delete(application.id)
+      } catch {
+        setToast("Não foi possível excluir a candidatura.")
+      }
+      setUndo(null)
+      fetchApplications()
+    }, UNDO_MS)
+  }
+
+  const handleUndoDelete = () => {
+    if (deleteTimerRef.current) {
+      window.clearTimeout(deleteTimerRef.current)
+      deleteTimerRef.current = null
+    }
+    pendingDeleteRef.current = null
+    setUndo(null)
     fetchApplications()
   }
 
@@ -306,7 +378,7 @@ export default function LutePage() {
   if (loading || loadError) {
     return (
       <div className="lute-page">
-        {loading ? <AppLoader /> : <AppLoadError onRetry={handleRetry} />}
+        {loading ? <ListSkeleton rows={6} columns={5} /> : <AppLoadError onRetry={handleRetry} />}
       </div>
     )
   }
@@ -319,6 +391,13 @@ export default function LutePage() {
     (a) => a.stage === "aplicado" || a.stage === "processo_seletivo"
   ).length
   const approved = applications.filter((a) => a.stage === "aprovado").length
+  const filterQuery = cardFilter.trim()
+  const normalizedFilter = normalizeText(filterQuery)
+  const matchesFilter = (application: JobApplication) =>
+    !normalizedFilter ||
+    [application.company, application.role, application.notes || ""].some((value) =>
+      normalizeText(value).includes(normalizedFilter)
+    )
 
   return (
     <div className="lute-page">
@@ -538,9 +617,24 @@ export default function LutePage() {
         )}
       </section>
 
+      <div className="lute-filter">
+        <Search size={15} />
+        <input
+          value={cardFilter}
+          onChange={(e) => setCardFilter(e.target.value)}
+          placeholder="Filtrar cards por empresa, vaga ou observação..."
+          aria-label="Filtrar cards"
+        />
+        {cardFilter && (
+          <button className="btn-icon" title="Limpar filtro" onClick={() => setCardFilter("")}>
+            <X size={14} />
+          </button>
+        )}
+      </div>
+
       <div className="lute-board">
         {STAGES.map((stage) => {
-          const stageCards = applications.filter((a) => a.stage === stage.key)
+          const stageCards = applications.filter((a) => a.stage === stage.key && matchesFilter(a))
           return (
             <div
               key={stage.key}
@@ -559,10 +653,13 @@ export default function LutePage() {
                 <span>{stage.label}</span>
                 <span className="lute-col-count">{stageCards.length}</span>
               </div>
-              {stageCards.length === 0 ? (
-                <p className="lute-col-empty">Arraste um card para cá</p>
-              ) : (
-                stageCards.map((application) => (
+              <div className="lute-col-body">
+                {stageCards.length === 0 ? (
+                  <p className="lute-col-empty">
+                    {filterQuery ? "Nenhum card encontrado" : "Arraste um card para cá"}
+                  </p>
+                ) : (
+                  stageCards.map((application) => (
                   <article
                     key={application.id}
                     className={`lute-card stage-${application.stage}${
@@ -611,16 +708,17 @@ export default function LutePage() {
                         <Trash2 size={13} />
                       </button>
                     </div>
-                  </article>
-                ))
-              )}
+                    </article>
+                  ))
+                )}
+              </div>
             </div>
           )
         })}
       </div>
 
       {openCard && (
-        <div className="modal-overlay" onClick={handleCloseCard}>
+        <div className="modal-overlay">
           <div
             className="modal lute-modal"
             role="dialog"
@@ -697,6 +795,27 @@ export default function LutePage() {
                   Abrir link da vaga
                 </a>
               )}
+              {openCard.history && openCard.history.length > 0 && (
+                <div className="lute-history">
+                  <span className="lute-history-title">Histórico de etapas</span>
+                  <ul className="lute-history-list">
+                    {openCard.history.map((change) => {
+                      const label = STAGES.find((s) => s.key === change.stage)?.label || change.stage
+                      const when = new Date(change.created_at)
+                      return (
+                        <li key={change.id} className="lute-history-item">
+                          <span className={`lute-history-dot stage-${change.stage}`} />
+                          <span className="lute-history-stage">{label}</span>
+                          <span className="lute-history-date">
+                            {when.toLocaleDateString("pt-BR")}{" "}
+                            {when.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+                          </span>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </div>
+              )}
               {cardError && <p className="lute-form-error">{cardError}</p>}
             </div>
             <div className="modal-footer lute-modal-footer">
@@ -730,6 +849,17 @@ export default function LutePage() {
           onCancel={() => setDeleteConfirm(null)}
         />
       )}
+      {undo && (
+        <Toast
+          message={`Candidatura de "${undo.company}" excluída`}
+          type="success"
+          actionLabel="Desfazer"
+          onAction={handleUndoDelete}
+          duration={UNDO_MS}
+          onClose={() => setUndo(null)}
+        />
+      )}
+      {toast && <Toast message={toast} type="error" onClose={() => setToast(null)} />}
     </div>
   )
 }

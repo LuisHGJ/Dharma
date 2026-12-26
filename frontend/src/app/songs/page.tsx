@@ -2,9 +2,13 @@
 
 import { useState, useEffect, useCallback, useRef } from "react"
 import { Plus, Pencil, Trash2, ExternalLink, Search, Music } from "lucide-react"
-import { songsApi, Song } from "@/lib/api"
+import { songsApi, API_URL, Song } from "@/lib/api"
 import ConfirmModal from "../components/ConfirmModal"
-import { AppLoader, AppLoadError } from "../components/AppStatus"
+import Toast from "../components/Toast"
+import { ListSkeleton, AppLoadError } from "../components/AppStatus"
+import { useEscape } from "@/lib/useEscape"
+
+const UNDO_MS = 6000
 
 const BEAT_OPTIONS = [
   { value: "3", label: "3 tempos" },
@@ -22,7 +26,14 @@ export default function SongsPage() {
   const [formUrl, setFormUrl] = useState("")
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
+  const [undo, setUndo] = useState<Song | null>(null)
+  const [toast, setToast] = useState<string | null>(null)
   const hasLoadedRef = useRef(false)
+  const deleteTimerRef = useRef<number | null>(null)
+  const pendingDeleteRef = useRef<string | null>(null)
+
+  useEscape(() => setShowForm(false), showForm)
+  useEscape(() => setDeleteConfirm(null), Boolean(deleteConfirm))
 
   const fetchSongs = useCallback(async () => {
     try {
@@ -40,6 +51,27 @@ export default function SongsPage() {
   useEffect(() => {
     fetchSongs()
   }, [fetchSongs])
+
+  // se sair da página antes do prazo do "Desfazer", conclui a exclusão na hora
+  useEffect(() => {
+    const flushPendingDelete = () => {
+      if (deleteTimerRef.current) {
+        window.clearTimeout(deleteTimerRef.current)
+        deleteTimerRef.current = null
+      }
+      const id = pendingDeleteRef.current
+      if (!id) return
+      pendingDeleteRef.current = null
+      // keepalive envia a exclusão mesmo ao fechar ou trocar de página
+      fetch(`${API_URL}/songs/${id}`, { method: "DELETE", keepalive: true }).catch(() => {})
+    }
+    const handlePageHide = () => flushPendingDelete()
+    window.addEventListener("pagehide", handlePageHide)
+    return () => {
+      window.removeEventListener("pagehide", handlePageHide)
+      flushPendingDelete()
+    }
+  }, [])
 
   const filtered = songs.filter((s) =>
     s.name.toLowerCase().includes(search.toLowerCase())
@@ -82,10 +114,35 @@ export default function SongsPage() {
     fetchSongs()
   }
 
-  const handleDelete = async () => {
+  // exclui da lista na hora e só chama a API depois do prazo do "Desfazer"
+  const handleDelete = () => {
     if (!deleteConfirm) return
-    await songsApi.delete(deleteConfirm.id)
+    const song = deleteConfirm
     setDeleteConfirm(null)
+    setSongs((prev) => prev.filter((s) => s.id !== song.id))
+    setUndo(song)
+    if (deleteTimerRef.current) window.clearTimeout(deleteTimerRef.current)
+    pendingDeleteRef.current = song.id
+    deleteTimerRef.current = window.setTimeout(async () => {
+      deleteTimerRef.current = null
+      pendingDeleteRef.current = null
+      try {
+        await songsApi.delete(song.id)
+      } catch {
+        setToast("Não foi possível excluir a música.")
+      }
+      setUndo(null)
+      fetchSongs()
+    }, UNDO_MS)
+  }
+
+  const handleUndoSong = () => {
+    if (deleteTimerRef.current) {
+      window.clearTimeout(deleteTimerRef.current)
+      deleteTimerRef.current = null
+    }
+    pendingDeleteRef.current = null
+    setUndo(null)
     fetchSongs()
   }
 
@@ -98,7 +155,7 @@ export default function SongsPage() {
   if (loading || loadError) {
     return (
       <div className="songs-page">
-        {loading ? <AppLoader /> : <AppLoadError onRetry={handleRetry} />}
+        {loading ? <ListSkeleton rows={8} columns={4} /> : <AppLoadError onRetry={handleRetry} />}
       </div>
     )
   }
@@ -179,7 +236,7 @@ export default function SongsPage() {
       </div>
 
       {showForm && (
-        <div className="modal-overlay" onClick={() => setShowForm(false)}>
+        <div className="modal-overlay">
           <div className="modal songs-form-modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h2>{editingSong ? "Editar música" : "Nova música"}</h2>
@@ -245,6 +302,17 @@ export default function SongsPage() {
           onCancel={() => setDeleteConfirm(null)}
         />
       )}
+      {undo && (
+        <Toast
+          message={`Música "${undo.name}" excluída`}
+          type="success"
+          actionLabel="Desfazer"
+          onAction={handleUndoSong}
+          duration={UNDO_MS}
+          onClose={() => setUndo(null)}
+        />
+      )}
+      {toast && <Toast message={toast} type="error" onClose={() => setToast(null)} />}
     </div>
   )
 }

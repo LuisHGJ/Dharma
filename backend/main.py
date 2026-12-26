@@ -1,4 +1,5 @@
 import os
+import threading
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -6,7 +7,8 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from database import engine, Base, SessionLocal
 from models import Column
-from routers import columns, cards, checklists, backup, labels, songs, goals, settings, scripts, pipeline, applications, job_search
+from routers import columns, cards, checklists, backup, labels, songs, goals, settings, scripts, pipeline, applications, job_search, search, finance
+from routers.backup import generate_backup
 
 UPLOAD_DIR = "uploads"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
@@ -29,10 +31,27 @@ def run_migrations():
     statements = [
         "ALTER TABLE cards ADD COLUMN IF NOT EXISTS cover_data BYTEA",
         "ALTER TABLE cards ADD COLUMN IF NOT EXISTS cover_content_type VARCHAR",
+        "ALTER TABLE cards ADD COLUMN IF NOT EXISTS archived BOOLEAN NOT NULL DEFAULT FALSE",
+        "ALTER TABLE investments ADD COLUMN IF NOT EXISTS bank VARCHAR NOT NULL DEFAULT ''",
+        "ALTER TABLE investments DROP COLUMN IF EXISTS category",
+        "ALTER TABLE investments ADD COLUMN IF NOT EXISTS date VARCHAR NOT NULL DEFAULT ''",
+        "ALTER TABLE investments DROP COLUMN IF EXISTS institution",
     ]
     with engine.begin() as conn:
         for stmt in statements:
             conn.execute(text(stmt))
+
+
+def create_startup_backup():
+    """Gera um backup sempre que a API inicia, sem segurar o start."""
+    db = SessionLocal()
+    try:
+        filename = generate_backup(db)
+        print(f"[backup] criado ao iniciar: {filename}")
+    except Exception as exc:  # pg_dump ausente ou banco fora: só avisa
+        print(f"[backup] falhou ao iniciar: {exc}")
+    finally:
+        db.close()
 
 
 @asynccontextmanager
@@ -40,6 +59,9 @@ async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
     run_migrations()
     create_default_columns()
+    # backup automático no start (desligue com DHARMA_BACKUP_ON_START=0)
+    if os.getenv("DHARMA_BACKUP_ON_START", "1") != "0":
+        threading.Thread(target=create_startup_backup, daemon=True).start()
     yield
 
 
@@ -74,6 +96,8 @@ app.include_router(scripts.router)
 app.include_router(pipeline.router)
 app.include_router(applications.router)
 app.include_router(job_search.router)
+app.include_router(search.router)
+app.include_router(finance.router)
 
 
 @app.get("/")

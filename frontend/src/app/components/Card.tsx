@@ -12,6 +12,7 @@ interface CardProps {
   onClick: () => void
   onDuplicate: () => void
   onDelete: () => void
+  onArchive: () => void
   index: number
 }
 
@@ -28,16 +29,24 @@ function formatDate(dateStr: string): string {
   return date.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" })
 }
 
-function CardContent({ provided, snapshot, card, onClick, onDuplicate, onDelete }: {
+function CardContent({ provided, snapshot, card, onClick, onDuplicate, onDelete, onArchive }: {
   provided: DraggableProvided
   snapshot: DraggableStateSnapshot
   card: CardType
   onClick: () => void
   onDuplicate: () => void
   onDelete: () => void
+  onArchive: () => void
 }) {
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null)
   const deadlineColor = getDeadlineStatus(card.deadline)
+  const dueSoon = (() => {
+    if (!card.deadline) return false
+    const limit = new Date()
+    limit.setHours(23, 59, 59, 999)
+    limit.setDate(limit.getDate() + 1)
+    return new Date(card.deadline) <= limit
+  })()
   const checkedCount = card.checklists.reduce(
     (acc, cl) => acc + cl.items.filter((i) => i.is_checked).length, 0
   )
@@ -53,7 +62,7 @@ function CardContent({ provided, snapshot, card, onClick, onDuplicate, onDelete 
 
   const element = (
     <div
-      className={`card ${snapshot.isDragging ? "dragging" : ""}`}
+      className={`card ${snapshot.isDragging ? "dragging" : ""}${dueSoon ? " due-soon" : ""}`}
       ref={provided.innerRef}
       {...provided.draggableProps}
       {...provided.dragHandleProps}
@@ -107,6 +116,10 @@ function CardContent({ provided, snapshot, card, onClick, onDuplicate, onDelete 
             setContextMenu(null)
             onDelete()
           }}
+          onArchive={() => {
+            setContextMenu(null)
+            onArchive()
+          }}
         />,
         document.body
       )}
@@ -120,7 +133,7 @@ function CardContent({ provided, snapshot, card, onClick, onDuplicate, onDelete 
   return element
 }
 
-export default function Card({ card, onClick, onDuplicate, onDelete, index }: CardProps) {
+export default function Card({ card, onClick, onDuplicate, onDelete, onArchive, index }: CardProps) {
   return (
     <Draggable draggableId={card.id} index={index}>
       {(provided, snapshot) => (
@@ -131,6 +144,7 @@ export default function Card({ card, onClick, onDuplicate, onDelete, index }: Ca
           onClick={onClick}
           onDuplicate={onDuplicate}
           onDelete={onDelete}
+          onArchive={onArchive}
         />
       )}
     </Draggable>

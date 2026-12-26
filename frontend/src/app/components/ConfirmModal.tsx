@@ -1,5 +1,7 @@
 "use client"
 
+import { useEscape } from "@/lib/useEscape"
+
 interface ConfirmModalProps {
   title: string
   message: string
@@ -8,8 +10,10 @@ interface ConfirmModalProps {
 }
 
 export default function ConfirmModal({ title, message, onConfirm, onCancel }: ConfirmModalProps) {
+  useEscape(onCancel)
+
   return (
-    <div className="modal-overlay" onClick={onCancel}>
+    <div className="modal-overlay">
       <div className="confirm-modal" onClick={(e) => e.stopPropagation()}>
         <h3>{title}</h3>
         <p>{message}</p>

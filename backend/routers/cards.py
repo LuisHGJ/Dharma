@@ -23,8 +23,12 @@ def _delete_legacy_cover_file(url: str | None):
 
 
 @router.get("/", response_model=list[CardResponse])
-def list_cards(column_id: str | None = None, db: Session = Depends(get_db)):
-    query = db.query(Card)
+def list_cards(
+    column_id: str | None = None,
+    archived: bool = False,
+    db: Session = Depends(get_db),
+):
+    query = db.query(Card).filter(Card.archived == archived)
     if column_id:
         query = query.filter(Card.column_id == column_id)
     return query.order_by(Card.position).all()

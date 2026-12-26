@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { Check, Copy, Eraser, ListChecks, Minus, Plus, Trash2, X } from "lucide-react"
 import { settingsApi } from "@/lib/api"
+import { useEscape } from "@/lib/useEscape"
 import { PRESETS_KEY, normalizeTerm, parsePhrases, removePhrases, serializePhrases } from "@/lib/textClean"
 
 export default function LimparTextoPage() {
@@ -13,6 +14,8 @@ export default function LimparTextoPage() {
   const [newPreset, setNewPreset] = useState("")
   const [presetError, setPresetError] = useState<string | null>(null)
   const [showPresets, setShowPresets] = useState(false)
+
+  useEscape(() => setShowPresets(false), showPresets)
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   const [dashLines, setDashLines] = useState(false)
 
@@ -196,7 +199,7 @@ export default function LimparTextoPage() {
       </div>
 
       {showPresets && (
-        <div className="modal-overlay" onClick={() => setShowPresets(false)}>
+        <div className="modal-overlay">
           <div className="modal songs-form-modal text-tool-presets-modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h2>Palavras salvas</h2>

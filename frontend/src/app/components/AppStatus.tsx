@@ -28,3 +28,39 @@ export function AppLoadError({ onRetry }: { onRetry: () => void }) {
     </div>
   )
 }
+
+/** Esqueleto de uma lista/tabela: mostra o formato antes dos dados chegarem. */
+export function ListSkeleton({ rows = 6, columns = 4 }: { rows?: number; columns?: number }) {
+  return (
+    <div className="skeleton" aria-hidden="true">
+      <div className="skeleton-row skeleton-row-head">
+        {Array.from({ length: columns }).map((_, index) => (
+          <span key={index} className="skeleton-block skeleton-head" />
+        ))}
+      </div>
+      {Array.from({ length: rows }).map((_, row) => (
+        <div key={row} className="skeleton-row">
+          {Array.from({ length: columns }).map((_, column) => (
+            <span key={column} className="skeleton-block" />
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** Esqueleto do Kanban: quatro colunas com alguns cards. */
+export function BoardSkeleton() {
+  return (
+    <div className="skeleton-board" aria-hidden="true">
+      {Array.from({ length: 4 }).map((_, column) => (
+        <div key={column} className="skeleton-column">
+          <span className="skeleton-block skeleton-head" />
+          {Array.from({ length: 3 }).map((_, card) => (
+            <span key={card} className="skeleton-block skeleton-card" />
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}

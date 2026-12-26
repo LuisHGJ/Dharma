@@ -151,6 +151,9 @@ body {
 .sidebar-bottom {
   margin-top: auto;
   padding: 0 8px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .sidebar.collapsed {
@@ -177,6 +180,52 @@ body {
 
 .sidebar.collapsed .sidebar-btn {
   width: auto;
+}
+
+/* Configurações da sidebar */
+.sidebar-settings-modal {
+  max-width: 420px;
+}
+
+.sidebar-settings-hint {
+  font-size: 0.8rem;
+  color: var(--secondary);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.sidebar-settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar-settings-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  color: var(--white);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.sidebar-settings-row:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.sidebar-settings-row span {
+  flex: 1;
+}
+
+.sidebar-settings-check {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--green);
+  cursor: pointer;
+  flex-shrink: 0;
 }
 
 /* Toast */
@@ -230,6 +279,8 @@ body {
   padding: 24px;
   width: 100%;
   max-width: 400px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
@@ -702,11 +753,19 @@ body {
   border-radius: var(--radius);
   width: 100%;
   max-width: 768px;
-  max-height: none;
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-overlay-scroll .modal {
+  max-height: calc(100vh - 96px);
 }
 
 .trello-modal .modal-cover {
   position: relative;
+  flex-shrink: 0;
 }
 
 .trello-modal .modal-cover img {
@@ -742,6 +801,7 @@ body {
   justify-content: space-between;
   gap: 12px;
   padding: 16px 20px 8px;
+  flex-shrink: 0;
 }
 
 .modal-header h2 {
@@ -769,6 +829,7 @@ body {
 
 .modal-labels-bar {
   padding: 0 20px 12px;
+  flex-shrink: 0;
 }
 
 .modal-labels-title {
@@ -877,6 +938,9 @@ body {
 
 .modal-body {
   padding: 0 20px 20px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .modal-footer {
@@ -885,6 +949,7 @@ body {
   gap: 8px;
   padding: 12px 20px;
   border-top: 1px solid rgba(255, 255, 255, 0.05);
+  flex-shrink: 0;
 }
 
 .modal-actions {
@@ -1136,7 +1201,21 @@ body {
   opacity: 1;
 }
 
+.checklist-name-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-sm);
+  padding: 2px 6px;
+  color: var(--white);
+  outline: none;
+}
+
 .checklist-name {
+  cursor: text;
   flex: 1;
   font-size: 0.85rem;
   font-weight: 500;
@@ -2999,6 +3078,32 @@ body {
   cursor: not-allowed;
 }
 
+.lute-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--primary);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  color: var(--secondary);
+}
+
+.lute-filter input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--white);
+  font-size: 0.85rem;
+}
+
+.lute-filter input::placeholder {
+  color: var(--secondary);
+  opacity: 0.6;
+}
+
 .lute-form-error {
   width: 100%;
   font-size: 0.78rem;
@@ -3021,7 +3126,18 @@ body {
   flex-direction: column;
   gap: 8px;
   min-height: 160px;
+  /* mostra cerca de 5 cards; o resto rola dentro da coluna */
+  max-height: 500px;
   transition: border-color 0.15s, background 0.15s;
+}
+
+.lute-col-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
 }
 
 .lute-col.drag-over {
@@ -3068,6 +3184,11 @@ body {
   cursor: grab;
   min-width: 0;
   overflow: hidden;
+}
+
+/* sem flex-shrink o card mantém a altura natural e a coluna rola em vez de espremer */
+.lute-card {
+  flex-shrink: 0;
 }
 
 .lute-card:active {
@@ -3153,8 +3274,6 @@ body {
 /* Lute · modal da candidatura (aberto ao clicar no card) */
 .lute-modal {
   max-width: 560px;
-  max-height: calc(100vh - 48px);
-  overflow-y: auto;
 }
 
 .lute-modal .modal-header h2 {
@@ -3457,5 +3576,930 @@ body {
 @media (max-width: 720px) {
   .lute-search-item {
     flex-direction: column;
+  }
+}
+
+/* ============================================================
+   Melhorias de qualidade de vida / UI
+   ============================================================ */
+
+/* Botão de menu em telas pequenas */
+.sidebar-mobile-toggle {
+  display: none;
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 80;
+  background: var(--primary);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius);
+  color: var(--white);
+  padding: 8px;
+  cursor: pointer;
+}
+
+.sidebar-scrim {
+  display: none;
+}
+
+/* Esqueletos de carregamento */
+.skeleton {
+  padding: 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeleton-row {
+  display: flex;
+  gap: 12px;
+}
+
+.skeleton-block {
+  flex: 1;
+  height: 40px;
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.04));
+  background-size: 200% 100%;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+.skeleton-block.skeleton-head {
+  height: 18px;
+  flex: 0 0 120px;
+}
+
+@keyframes skeleton-pulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton-board {
+  display: flex;
+  gap: 16px;
+  padding: 24px 32px;
+}
+
+.skeleton-column {
+  width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeleton-column .skeleton-card {
+  flex: none;
+  height: 64px;
+}
+
+/* Aviso de prazo no Kanban */
+.kanban-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.kanban-due-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 32px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(10, 13, 17, 0.7);
+}
+
+.kanban-due-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--secondary);
+  flex-shrink: 0;
+}
+
+.kanban-due-list {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.kanban-due-chip {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--white);
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kanban-due-chip:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.kanban-due-chip.overdue {
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #FCA5A5;
+}
+
+.kanban-due-more {
+  font-size: 0.75rem;
+  color: var(--secondary);
+}
+
+/* Filtros salvos do Kanban */
+.kanban-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 32px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(10, 13, 17, 0.6);
+}
+
+.kanban-filter-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius);
+  padding: 6px 10px;
+  color: var(--secondary);
+  min-width: 240px;
+}
+
+.kanban-filter-search input {
+  background: none;
+  border: none;
+  color: var(--white);
+  outline: none;
+  font-size: 0.8rem;
+  width: 100%;
+}
+
+.kanban-filters select {
+  background: var(--bg);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--white);
+  border-radius: var(--radius);
+  padding: 7px 10px;
+  font-size: 0.8rem;
+}
+
+.kanban-filter-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--secondary);
+  cursor: pointer;
+}
+
+.kanban-filter-count {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--secondary);
+}
+
+.card.due-soon {
+  border-left-color: #EF4444;
+}
+
+/* Cards arquivados */
+.archived-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.archived-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: var(--radius-sm);
+}
+
+.archived-title {
+  flex: 1;
+  font-size: 0.85rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.archived-empty {
+  color: var(--secondary);
+  font-size: 0.85rem;
+  padding: 12px 0;
+}
+
+/* Desfazer no toast */
+.toast-action {
+  background: none;
+  border: none;
+  color: var(--green);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0 0 8px;
+  display: block;
+}
+
+.toast-action:hover {
+  text-decoration: underline;
+}
+
+/* Paleta de busca global */
+.command-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 80px 24px 24px;
+  z-index: 400;
+}
+
+.command-palette {
+  width: 100%;
+  max-width: 560px;
+  background: var(--primary);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+
+.command-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  color: var(--secondary);
+}
+
+.command-input-row input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--white);
+  font-size: 0.95rem;
+}
+
+.command-results {
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.command-empty {
+  padding: 18px 12px;
+  font-size: 0.8rem;
+  color: var(--secondary);
+  line-height: 1.6;
+}
+
+.command-empty kbd {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 0.7rem;
+}
+
+.command-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  background: none;
+  border: none;
+  color: var(--white);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-align: left;
+  font-size: 0.85rem;
+}
+
+.command-item.active {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.command-item-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.command-item-hint {
+  font-size: 0.72rem;
+  color: var(--secondary);
+}
+
+/* PIN de acesso */
+.lock-screen {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 500;
+  padding: 24px;
+}
+
+.lock-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  background: var(--primary);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius);
+  padding: 32px;
+  width: 100%;
+  max-width: 340px;
+  text-align: center;
+}
+
+.lock-icon {
+  color: var(--secondary);
+}
+
+.lock-card h1 {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.lock-card p {
+  font-size: 0.85rem;
+  color: var(--secondary);
+}
+
+.lock-card input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--white);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  text-align: center;
+  letter-spacing: 0.3em;
+}
+
+.lock-card input:focus {
+  outline: none;
+  border-color: var(--secondary);
+}
+
+.lock-error {
+  color: var(--red);
+  font-size: 0.8rem;
+}
+
+/* Bloco de PIN dentro das configurações */
+.sidebar-settings-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--secondary);
+}
+
+.sidebar-security {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sidebar-security-row {
+  display: flex;
+  gap: 8px;
+}
+
+.sidebar-security-row input {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--white);
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+}
+
+.sidebar-security-row input:focus {
+  outline: none;
+  border-color: var(--secondary);
+}
+
+.sidebar-security-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sidebar-settings-row .btn-icon[disabled] {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* Histórico de etapas no Lute */
+.lute-history {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.lute-history-title {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--secondary);
+}
+
+.lute-history-list {
+  list-style: none;
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lute-history-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8rem;
+}
+
+.lute-history-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--secondary);
+  flex-shrink: 0;
+}
+
+.lute-history-dot.stage-aplicado { background: #3B82F6; }
+.lute-history-dot.stage-processo_seletivo { background: #EAB308; }
+.lute-history-dot.stage-negado { background: #EF4444; }
+.lute-history-dot.stage-aprovado { background: #22C55E; }
+
+.lute-history-stage {
+  flex: 1;
+}
+
+.lute-history-date {
+  color: var(--secondary);
+  font-size: 0.72rem;
+}
+
+/* Sidebar em telas pequenas (vira menu que abre pelo botão) */
+@media (max-width: 900px) {
+  .sidebar-mobile-toggle {
+    display: flex;
+  }
+
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    z-index: 85;
+  }
+
+  .sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  .sidebar-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 84;
+    border: none;
+    cursor: pointer;
+  }
+
+  .app-main,
+  .sidebar.collapsed ~ .app-main {
+    margin-left: 0;
+    padding-top: 48px;
+  }
+
+  .kanban-header,
+  .songs-header,
+  .scripts-header,
+  .lute-header,
+  .finance-header {
+    padding-left: 56px;
+  }
+}
+/* Financeiro */
+.finance-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.finance-filter label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--secondary);
+}
+
+.finance-filter select {
+  background: var(--primary);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  color: var(--white);
+  font-size: 0.8rem;
+  outline: none;
+}
+
+.finance-page {
+  padding: 24px 32px;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.finance-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.finance-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.finance-header-left h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.finance-header-sub {
+  font-size: 0.8rem;
+  color: var(--secondary);
+}
+
+.finance-error {
+  font-size: 0.8rem;
+  color: var(--red);
+}
+
+.finance-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.finance-kpi {
+  background: var(--primary);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.finance-kpi-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--secondary);
+}
+
+.finance-kpi-value {
+  font-size: 1.35rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.finance-kpi-value.positive,
+.finance-item-amount.positive {
+  color: var(--green);
+}
+
+.finance-kpi-value.negative,
+.finance-item-amount.negative {
+  color: var(--red);
+}
+
+.finance-kpi-note {
+  font-size: 0.7rem;
+  color: var(--secondary);
+  opacity: 0.75;
+}
+
+.finance-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.finance-panel {
+  background: var(--primary);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.finance-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.finance-panel-head h2 {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.finance-panel-total {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.finance-empty {
+  font-size: 0.78rem;
+  color: var(--secondary);
+  text-align: center;
+  padding: 8px 0;
+}
+
+.finance-chart {
+  width: 100%;
+  height: 120px;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: var(--radius-sm);
+}
+
+.finance-chart-area {
+  fill: rgba(34, 197, 94, 0.12);
+}
+
+.finance-chart-line {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2;
+}
+
+.finance-chart-dot {
+  fill: var(--green);
+}
+
+.finance-chart-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  color: var(--secondary);
+}
+
+.finance-chart-hint {
+  font-size: 0.68rem;
+  color: var(--secondary);
+  opacity: 0.75;
+}
+
+.finance-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.finance-form input,
+.finance-form select {
+  flex: 1 1 120px;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-sm);
+  padding: 7px 9px;
+  color: var(--white);
+  font-size: 0.8rem;
+  outline: none;
+}
+
+.finance-form input:focus,
+.finance-form select:focus {
+  border-color: rgba(201, 205, 216, 0.4);
+}
+
+.finance-form-invest input[aria-label="Banco do investimento"] {
+  flex: 1 1 150px;
+}
+
+.finance-form-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  padding: 7px 12px;
+}
+
+.finance-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+}
+
+.finance-tx-list {
+  max-height: 340px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.finance-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  min-width: 0;
+}
+
+.finance-item-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.finance-item-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.finance-item-sub {
+  font-size: 0.7rem;
+  color: var(--secondary);
+  overflow-wrap: anywhere;
+}
+
+.finance-item-amount {
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.finance-tx-icon.income {
+  color: var(--green);
+}
+
+.finance-tx-icon.expense {
+  color: var(--red);
+}
+
+.finance-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.finance-bars-title {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--secondary);
+}
+
+.finance-bars-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 90px;
+  padding: 0 2px;
+}
+
+.finance-bars-month {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  min-width: 0;
+}
+
+.finance-bars-cols {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+}
+
+.finance-bar {
+  width: 10px;
+  min-height: 2px;
+  border-radius: 2px 2px 0 0;
+}
+
+.finance-bar.income {
+  background: var(--green);
+}
+
+.finance-bar.expense {
+  background: var(--red);
+}
+
+.finance-bars-label {
+  font-size: 0.65rem;
+  color: var(--secondary);
+}
+
+.finance-bars-legend {
+  display: flex;
+  gap: 14px;
+  font-size: 0.68rem;
+  color: var(--secondary);
+}
+
+.finance-bars-legend .dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  margin-right: 4px;
+}
+
+.finance-bars-legend .dot.income {
+  background: var(--green);
+}
+
+.finance-bars-legend .dot.expense {
+  background: var(--red);
+}
+
+@media (max-width: 1000px) {
+  .finance-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .finance-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .finance-page {
+    padding: 16px;
+  }
+
+  .finance-kpis {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

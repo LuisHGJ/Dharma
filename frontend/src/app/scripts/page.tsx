@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react"
 import { Plus, Copy, Trash2, Check, Pencil, FileText, ChevronDown, ChevronRight } from "lucide-react"
 import { scriptsApi, Script, ScriptStep } from "@/lib/api"
-import { AppLoader, AppLoadError } from "@/app/components/AppStatus"
+import { AppLoadError, ListSkeleton } from "@/app/components/AppStatus"
 import ConfirmModal from "@/app/components/ConfirmModal"
 import Toast from "@/app/components/Toast"
 
@@ -47,7 +47,21 @@ export default function ScriptsPage() {
     }
   }
 
-  useEffect(() => { fetchScripts() }, [])
+  useEffect(() => {
+    fetchScripts()
+  }, [])
+
+  // abre o script indicado pela busca global (?script=<id>)
+  useEffect(() => {
+    const scriptId = new URLSearchParams(window.location.search).get("script")
+    if (!scriptId) return
+    setExpandedIds((prev) => {
+      const next = new Set(prev)
+      next.add(scriptId)
+      return next
+    })
+    window.history.replaceState({}, "", window.location.pathname)
+  }, [])
 
   useEffect(() => {
     if (addingStepTo) newStepInputRef.current?.focus()
@@ -170,7 +184,7 @@ export default function ScriptsPage() {
     }
   }
 
-  if (loading) return <div className="scripts-page"><AppLoader /></div>
+  if (loading) return <div className="scripts-page"><ListSkeleton rows={5} columns={2} /></div>
   if (loadError) return <div className="scripts-page"><AppLoadError onRetry={() => { setLoadError(false); setLoading(true); fetchScripts() }} /></div>
 
   return (

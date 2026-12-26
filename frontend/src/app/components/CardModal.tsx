@@ -54,6 +54,26 @@ export default function CardModal({ card, onClose, onUpdated, onDeleted }: CardM
     }
   }, [card])
 
+  // Esc fecha o popup aberto; sem popup, fecha o modal (salvando edições).
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return
+      if (showLabelsModal) {
+        setShowLabelsModal(false)
+        setEditingLabel(null)
+        setNewLabelName("")
+      } else if (showDeadlineModal) {
+        setShowDeadlineModal(false)
+      } else if (deleteConfirm) {
+        setDeleteConfirm(null)
+      } else {
+        handleClose()
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  })
+
   const handleSave = async () => {
     if (!hasPendingEdits()) return
     const version = editsRef.current
@@ -119,9 +139,12 @@ export default function CardModal({ card, onClose, onUpdated, onDeleted }: CardM
     onUpdated()
   }
 
-  const handleChecklistUpdated = (deletedId?: string) => {
+  const handleChecklistUpdated = (deletedId?: string, created?: Checklist) => {
     if (deletedId) {
       setChecklists(checklists.filter((cl) => cl.id !== deletedId))
+    }
+    if (created) {
+      setChecklists([...checklists, created])
     }
     onUpdated()
   }
@@ -302,7 +325,7 @@ export default function CardModal({ card, onClose, onUpdated, onDeleted }: CardM
       </div>
 
       {showDeadlineModal && (
-        <div className="popup-overlay" onClick={(e) => { e.stopPropagation(); setShowDeadlineModal(false) }}>
+        <div className="popup-overlay">
           <div className="popup-modal" onClick={(e) => e.stopPropagation()}>
             <div className="popup-header">
               <h3>Prazo</h3>
@@ -330,7 +353,7 @@ export default function CardModal({ card, onClose, onUpdated, onDeleted }: CardM
       )}
 
       {showLabelsModal && (
-        <div className="popup-overlay" onClick={(e) => { e.stopPropagation(); setShowLabelsModal(false); setEditingLabel(null); setNewLabelName("") }}>
+        <div className="popup-overlay">
           <div className="popup-modal" onClick={(e) => e.stopPropagation()}>
             <div className="popup-header">
               <h3>Etiquetas</h3>

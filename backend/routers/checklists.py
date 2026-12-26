@@ -39,6 +39,38 @@ def create_checklist(card_id: str, data: ChecklistCreate, db: Session = Depends(
     return checklist
 
 
+@router.post("/checklists/{checklist_id}/duplicate", response_model=ChecklistResponse)
+def duplicate_checklist(checklist_id: str, db: Session = Depends(get_db)):
+    source = db.query(Checklist).filter(Checklist.id == checklist_id).first()
+    if not source:
+        raise HTTPException(status_code=404, detail="Checklist not found")
+    last = (
+        db.query(Checklist.position)
+        .filter(Checklist.card_id == source.card_id)
+        .order_by(Checklist.position.desc())
+        .first()
+    )
+    copy = Checklist(
+        card_id=source.card_id,
+        name=f"{source.name} (cópia)",
+        position=last[0] + 1 if last else 0,
+    )
+    db.add(copy)
+    db.flush()
+    for item in source.items:
+        db.add(
+            ChecklistItem(
+                checklist_id=copy.id,
+                text=item.text,
+                is_checked=item.is_checked,
+                position=item.position,
+            )
+        )
+    db.commit()
+    db.refresh(copy)
+    return copy
+
+
 @router.patch("/checklists/{checklist_id}", response_model=ChecklistResponse)
 def update_checklist(checklist_id: str, data: ChecklistUpdate, db: Session = Depends(get_db)):
     checklist = db.query(Checklist).filter(Checklist.id == checklist_id).first()

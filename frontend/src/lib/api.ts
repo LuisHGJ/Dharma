@@ -48,6 +48,7 @@ export interface Card {
   cover_url: string | null
   deadline: string | null
   description: string | null
+  archived: boolean
   position: number
   created_at: string
   updated_at: string
@@ -78,13 +79,18 @@ export const columnsApi = {
 
 // Cards
 export const cardsApi = {
-  list: (columnId?: string) => {
-    const params = columnId ? `?column_id=${columnId}` : ""
-    return request<Card[]>(`/cards/${params}`)
+  list: (columnId?: string, archived?: boolean) => {
+    const params = new URLSearchParams()
+    if (columnId) params.set("column_id", columnId)
+    if (archived) params.set("archived", "true")
+    const query = params.toString()
+    return request<Card[]>(`/cards/${query ? `?${query}` : ""}`)
   },
+  search: (q: string) =>
+    request<GlobalSearchResponse>(`/search/?q=${encodeURIComponent(q)}`),
   create: (data: { column_id: string; title: string; description?: string; deadline?: string }) =>
     request<Card>("/cards/", { method: "POST", body: JSON.stringify(data) }),
-  update: (id: string, data: { title?: string; description?: string | null; deadline?: string | null; cover_url?: string; position?: number }) =>
+  update: (id: string, data: { title?: string; description?: string | null; deadline?: string | null; cover_url?: string; position?: number; archived?: boolean; column_id?: string }) =>
     request<Card>(`/cards/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
   delete: (id: string) =>
     request<{ ok: boolean }>(`/cards/${id}`, { method: "DELETE" }),
@@ -105,6 +111,8 @@ export const cardsApi = {
 // Checklists
 export const checklistsApi = {
   list: (cardId: string) => request<Checklist[]>(`/cards/${cardId}/checklists`),
+  duplicate: (id: string) =>
+    request<Checklist>(`/checklists/${id}/duplicate`, { method: "POST" }),
   create: (cardId: string, data: { name: string }) =>
     request<Checklist>(`/cards/${cardId}/checklists`, { method: "POST", body: JSON.stringify(data) }),
   update: (id: string, data: { name?: string }) =>
@@ -161,6 +169,13 @@ export const songsApi = {
 }
 
 // Candidaturas (Lute)
+export interface ApplicationStageChange {
+  id: string
+  application_id: string
+  stage: string
+  created_at: string
+}
+
 export interface JobApplication {
   id: string
   company: string
@@ -170,6 +185,7 @@ export interface JobApplication {
   notes: string | null
   created_at: string
   updated_at: string
+  history?: ApplicationStageChange[]
 }
 
 export const applicationsApi = {
@@ -263,6 +279,61 @@ export const goalsApi = {
     request<Goal>(`/goals/goals/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
   deleteGoal: (id: string) =>
     request<{ ok: boolean }>(`/goals/goals/${id}`, { method: "DELETE" }),
+}
+
+// Busca global (Ctrl+K)
+export interface GlobalSearchResponse {
+  query: string
+  cards: { id: string; title: string; column: string }[]
+  songs: { id: string; name: string }[]
+  scripts: { id: string; name: string; steps: number }[]
+  applications: { id: string; company: string; role: string; stage: string }[]
+  goals: { id: string; name: string; category: string }[]
+}
+
+// Financeiro
+export interface FinanceTransaction {
+  id: string
+  kind: "income" | "expense"
+  description: string
+  category: string
+  amount: number
+  date: string
+  created_at: string
+}
+
+export interface Investment {
+  id: string
+  name: string
+  bank: string
+  amount: number
+  date: string
+  created_at: string
+  updated_at: string
+}
+
+export interface InvestmentSnapshot {
+  id: string
+  total: number
+  created_at: string
+}
+
+export const financeApi = {
+  listTransactions: () => request<FinanceTransaction[]>("/finance/transactions/"),
+  createTransaction: (data: { kind: string; description: string; category?: string; amount: number; date: string }) =>
+    request<FinanceTransaction>("/finance/transactions/", { method: "POST", body: JSON.stringify(data) }),
+  updateTransaction: (id: string, data: { kind?: string; description?: string; category?: string; amount?: number; date?: string }) =>
+    request<FinanceTransaction>(`/finance/transactions/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  deleteTransaction: (id: string) =>
+    request<{ ok: boolean }>(`/finance/transactions/${id}`, { method: "DELETE" }),
+  listInvestments: () => request<Investment[]>("/finance/investments/"),
+  investmentHistory: () => request<InvestmentSnapshot[]>("/finance/investments/history"),
+  createInvestment: (data: { name?: string; bank?: string; amount: number; date: string }) =>
+    request<Investment>("/finance/investments/", { method: "POST", body: JSON.stringify(data) }),
+  updateInvestment: (id: string, data: { name?: string; bank?: string; amount?: number; date?: string }) =>
+    request<Investment>(`/finance/investments/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  deleteInvestment: (id: string) =>
+    request<{ ok: boolean }>(`/finance/investments/${id}`, { method: "DELETE" }),
 }
 
 // Settings
