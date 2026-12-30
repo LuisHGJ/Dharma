@@ -392,3 +392,49 @@ class GoalPeriodResponse(BaseModel):
     categories: list[GoalCategoryResponse] = []
 
     model_config = {"from_attributes": True}
+
+
+# LeetCode
+class LeetCodeProblemCreate(BaseModel):
+    name: str
+    topic: str
+    difficulty: str = "Easy"
+    solved_alone: bool = False
+    solved_date: str
+    review_date: str | None = None
+
+
+class LeetCodeProblemUpdate(BaseModel):
+    name: str | None = None
+    topic: str | None = None
+    difficulty: str | None = None
+    solved_alone: bool | None = None
+    solved_date: str | None = None
+    review_date: str | None = None
+
+
+class LeetCodeProblemResponse(BaseModel):
+    id: str
+    name: str
+    topic: str
+    difficulty: str
+    solved_alone: bool
+    solved_date: str
+    review_date: str | None = None
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class LeetCodeTopicUpdate(BaseModel):
+    level: str
+
+
+class LeetCodeTopicResponse(BaseModel):
+    id: str
+    name: str
+    level: str
+    position: int
+    created_at: datetime
+
+    model_config = {"from_attributes": True}

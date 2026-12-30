@@ -336,6 +336,51 @@ export const financeApi = {
     request<{ ok: boolean }>(`/finance/investments/${id}`, { method: "DELETE" }),
 }
 
+// LeetCode
+export type LeetCodeDifficulty = "Easy" | "Medium" | "Hard"
+export type LeetCodeDomain = "nao_iniciado" | "aprendendo" | "precisa_pratica" | "bom_dominio"
+
+export interface LeetCodeProblem {
+  id: string
+  name: string
+  topic: string
+  difficulty: LeetCodeDifficulty
+  solved_alone: boolean
+  solved_date: string
+  review_date: string | null
+  created_at: string
+}
+
+export interface LeetCodeTopic {
+  id: string
+  name: string
+  level: LeetCodeDomain
+  position: number
+  created_at: string
+}
+
+export interface LeetCodeProblemInput {
+  name: string
+  topic: string
+  difficulty: string
+  solved_alone: boolean
+  solved_date: string
+  review_date: string | null
+}
+
+export const leetcodeApi = {
+  listProblems: () => request<LeetCodeProblem[]>("/leetcode/problems/"),
+  createProblem: (data: LeetCodeProblemInput) =>
+    request<LeetCodeProblem>("/leetcode/problems/", { method: "POST", body: JSON.stringify(data) }),
+  updateProblem: (id: string, data: Partial<LeetCodeProblemInput>) =>
+    request<LeetCodeProblem>(`/leetcode/problems/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  deleteProblem: (id: string) =>
+    request<{ ok: boolean }>(`/leetcode/problems/${id}`, { method: "DELETE" }),
+  listTopics: () => request<LeetCodeTopic[]>("/leetcode/topics"),
+  updateTopic: (id: string, level: string) =>
+    request<LeetCodeTopic>(`/leetcode/topics/${id}`, { method: "PATCH", body: JSON.stringify({ level }) }),
+}
+
 // Settings
 export const settingsApi = {
   get: (key: string) => request<{ key: string; value: string; updated_at: string | null }>(`/settings/${key}`),

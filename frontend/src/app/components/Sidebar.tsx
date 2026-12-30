@@ -15,6 +15,7 @@ import {
   Presentation,
   SlidersHorizontal,
   DollarSign,
+  Code2,
   X,
   ChevronUp,
   ChevronDown,
@@ -32,6 +33,7 @@ const NAV_ITEMS = [
   { href: "/relatorio-gt", label: "Relatório GT", icon: Wand2 },
   { href: "/pipeline-leads", label: "Pipeline Leads", icon: Presentation },
   { href: "/financeiro", label: "Financeiro", icon: DollarSign },
+  { href: "/leetcode", label: "LeetCode", icon: Code2 },
   { href: "/scripts", label: "Scripts", icon: ScrollText },
   { href: "/limpar-texto", label: "Limpar texto", icon: Eraser },
 ]

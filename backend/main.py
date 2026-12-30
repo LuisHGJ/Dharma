@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from database import engine, Base, SessionLocal
 from models import Column
-from routers import columns, cards, checklists, backup, labels, songs, goals, settings, scripts, pipeline, applications, job_search, search, finance
+from routers import columns, cards, checklists, backup, labels, songs, goals, settings, scripts, pipeline, applications, job_search, search, finance, leetcode
 from routers.backup import generate_backup
 
 UPLOAD_DIR = "uploads"
@@ -36,6 +36,7 @@ def run_migrations():
         "ALTER TABLE investments DROP COLUMN IF EXISTS category",
         "ALTER TABLE investments ADD COLUMN IF NOT EXISTS date VARCHAR NOT NULL DEFAULT ''",
         "ALTER TABLE investments DROP COLUMN IF EXISTS institution",
+        "ALTER TABLE leetcode_problems DROP COLUMN IF EXISTS needed_help",
     ]
     with engine.begin() as conn:
         for stmt in statements:
@@ -98,6 +99,7 @@ app.include_router(applications.router)
 app.include_router(job_search.router)
 app.include_router(search.router)
 app.include_router(finance.router)
+app.include_router(leetcode.router)
 
 
 @app.get("/")

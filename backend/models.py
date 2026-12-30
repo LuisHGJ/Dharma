@@ -256,3 +256,30 @@ class InvestmentSnapshot(Base):
     id: Mapped[str] = mapped_column(String, primary_key=True, default=generate_uuid)
     total: Mapped[float] = mapped_column(default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class LeetCodeProblem(Base):
+    """Problema do LeetCode resolvido e dados de acompanhamento."""
+
+    __tablename__ = "leetcode_problems"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=generate_uuid)
+    name: Mapped[str] = mapped_column(String, nullable=False)
+    topic: Mapped[str] = mapped_column(String, nullable=False)
+    difficulty: Mapped[str] = mapped_column(String, nullable=False, default="Easy")
+    solved_alone: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    solved_date: Mapped[str] = mapped_column(String, nullable=False, default="")
+    review_date: Mapped[str | None] = mapped_column(String, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class LeetCodeTopic(Base):
+    """Domínio do usuário em cada estrutura/algoritmo."""
+
+    __tablename__ = "leetcode_topics"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=generate_uuid)
+    name: Mapped[str] = mapped_column(String, nullable=False, unique=True)
+    level: Mapped[str] = mapped_column(String, nullable=False, default="nao_iniciado")
+    position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
